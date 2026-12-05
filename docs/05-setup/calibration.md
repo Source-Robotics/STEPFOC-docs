@@ -20,17 +20,19 @@ and then the driver saves everything. It runs once per motor; the result is kept
     Calibrate at 24 V. From firmware 109 KV and Kt no longer depend on the supply or on `#Vlim`: the spins that
     measure them run at their own 6 V limit, and yours is put back afterwards.
 
-## 1. Restore the defaults
+## 1. Check the stored settings { #1-restore-the-defaults }
 
-The EEPROM of a new driver, or of one that ran another motor, can hold values that do not fit, such as another
-motor's parameters. Calibration starts from what is there, so start from the factory values.
+If the board has only its bootloader, [flash the STEPFOC application](../07-firmware/update.md) first.
+At first boot this firmware initializes blank motor settings. On a new board with blank EEPROM, go straight to
+the motor parameters below, then calibrate.
 
-(A damaged
-configuration should not show up with firmware 106 and newer, which checks the stored blocks at power-up and
-replaces a damaged one with the defaults; if `#Info` still shows `-1` somewhere, restoring the defaults fixes it.)
+Flashing an application preserves the separate EEPROM. If the driver ran another motor, its settings and
+compensation tables may still be present. Before discarding that setup, note the hardware version and batch date from
+`#Info`. Use the board label or provisioning record for its serial number. Send `#Default` before applying the new preset.
+Also use this procedure if old motor settings are implausible, such as a negative pole-pair count.
 
 === "Motor GUI"
-    *Default* in the settings.
+    For a deliberate reset, connect over UART. In **Calibration**, click **#Default** and confirm.
 
 === "Terminal"
     ```
@@ -227,7 +229,7 @@ shaft between calibration and use: fix the magnet and calibrate again.
 | `Angle alignment gave up:` after `Phase order is wrong!` | the lock or the check after it failed, and the line names the reason; run `#Cal` again, and if it repeats check the motor, its wiring and that the shaft is free |
 | `Cal: not started, the E-stop is latched (#Clear first)`, or `Stopped by an E-stop: #Clear, then calibrate again.` after `Calibration failed!` | an E-stop is latched or ended the calibration: `#Clear`, then `#Cal`; the alignment starts again from its first stage |
 | the routine stops in a step and prints nothing more | stop it with `#Close` (firmware 110) or reset the driver (`#Reset`), and try again; the angle-offset search prints a progress line every half second, so wait for a minute before you decide |
-| success, but the LED stays on and no error is reported | should not happen with firmware 106 and newer, which replaces a damaged configuration block with the defaults at power-up. If `#Info` shows `-1` somewhere, restore the defaults, enter the parameters and calibrate again |
+| success, but the LED stays on and no error is reported | Check the calibration state and motor parameters with `#Info`. If a motor setting is implausible, such as a negative pole-pair count, [restore defaults](#1-restore-the-defaults), reapply the motor settings and calibrate again. An unwritten hardware version or batch date can read `-1` on a healthy new board. |
 
 `#Calangle` runs an angle-offset search on its own, with an older routine than the one `#Cal` uses: it gives up
 after about two minutes and keeps the offset it reached. From firmware 109, when parameter 56 is not 0, the

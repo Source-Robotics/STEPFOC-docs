@@ -2,14 +2,18 @@
 
 The driver learns your motor: you give it three values from the datasheet, and calibration measures the rest.
 
-## 1. Restore the defaults
+## 1. Check the stored settings { #1-restore-the-defaults }
 
-First the factory defaults, so that calibration does not start from another motor's values or from junk in the
-EEPROM.
+If the board has only its bootloader, [flash the STEPFOC application](../07-firmware/update.md) first.
+Connect over UART and check that `#Info` answers. This firmware initializes blank motor settings on first boot.
+With a new board and blank EEPROM, continue to step 2.
+
+A reused drive can keep a previous motor's settings through a reflash. If you intend to discard those settings,
+record the board details first. Restore defaults before entering the new motor's values or applying its preset.
 
 === "Motor GUI"
 
-    Press *Default* in the settings.
+    For a deliberate reset, open **Calibration** over UART. Click **#Default** and confirm.
 
 === "Terminal"
 
