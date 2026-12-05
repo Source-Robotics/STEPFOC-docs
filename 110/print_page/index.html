@@ -2125,7 +2125,7 @@ The motor turns during calibration. The <a href="#02-safety">Safety</a> chapter 
 </tr>
 <tr>
 <td><a href="#quick-start-3-calibrate">3. Calibrate</a></td>
-<td>Restore the defaults, enter the motor's values, calibrate, set the current limit, save</td>
+<td>Check the stored settings, enter the motor's values, calibrate, set the current limit, save</td>
 <td>A calibrated driver that keeps its settings</td>
 </tr>
 <tr>
@@ -2305,13 +2305,16 @@ prints the active errors.</p>
 <a href="#05-setup-motor-gui-opening-the-port">Motor GUI</a> or <a href="#08-troubleshooting">Troubleshooting</a>.</p>
 </div></section><section class="print-page" id="quick-start-3-calibrate" heading-number="1.2.1.4"><h1 id="quick-start-3-calibrate-3-calibrate">3. Calibrate<a class="headerlink" href="#quick-start-3-calibrate-3-calibrate" title="Permanent link">&para;</a></h1>
 <p>The driver learns your motor: you give it three values from the datasheet, and calibration measures the rest.</p>
-<h2 id="quick-start-3-calibrate-1-restore-the-defaults">1. Restore the defaults<a class="headerlink" href="#quick-start-3-calibrate-1-restore-the-defaults" title="Permanent link">&para;</a></h2>
-<p>First the factory defaults, so that calibration does not start from another motor's values or from junk in the
-<abbr title="the non-volatile memory on the driver that holds its configuration">EEPROM</abbr>.</p>
+<h2 id="quick-start-3-calibrate-1-restore-the-defaults">1. Check the stored settings<a class="headerlink" href="#quick-start-3-calibrate-1-restore-the-defaults" title="Permanent link">&para;</a></h2>
+<p>If the board has only its bootloader, <a href="#07-firmware-update">flash the STEPFOC application</a> first.
+Connect over <abbr title="the serial port of the driver, 3.3 V, 256000 baud by default">UART</abbr> and check that <code>#Info</code> answers. This firmware initializes blank motor settings on first boot.
+With a new board and blank <abbr title="the non-volatile memory on the driver that holds its configuration">EEPROM</abbr>, continue to step 2.</p>
+<p>A reused drive can keep a previous motor's settings through a reflash. If you intend to discard those settings,
+record the board details first. Restore defaults before entering the new motor's values or applying its preset.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="quick-start-3-calibrate-__tabbed_1_1" name="quick-start-3-calibrate-__tabbed_1" type="radio" /><input id="quick-start-3-calibrate-__tabbed_1_2" name="quick-start-3-calibrate-__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="quick-start-3-calibrate-__tabbed_1_1">Motor GUI</label><label for="quick-start-3-calibrate-__tabbed_1_2">Terminal</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<p>Press <em>Default</em> in the settings.</p>
+<p>For a deliberate reset, open <strong>Calibration</strong> over <abbr title="the serial port of the driver, 3.3 V, 256000 baud by default">UART</abbr>. Click <strong>#Default</strong> and confirm.</p>
 </div>
 <div class="tabbed-block">
 <div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#quick-start-3-calibrate-__codelineno-0-1"></a>#Default
@@ -3807,16 +3810,18 @@ off the shaft.</p>
 <p>Calibrate at 24 V. From firmware 109 KV and Kt no longer depend on the supply or on <code>#Vlim</code>: the spins that
 measure them run at their own 6 V limit, and yours is put back afterwards.</p>
 </div>
-<h2 id="05-setup-calibration-1-restore-the-defaults">1. Restore the defaults<a class="headerlink" href="#05-setup-calibration-1-restore-the-defaults" title="Permanent link">&para;</a></h2>
-<p>The <abbr title="the non-volatile memory on the driver that holds its configuration">EEPROM</abbr> of a new driver, or of one that ran another motor, can hold values that do not fit, such as another
-motor's parameters. Calibration starts from what is there, so start from the factory values.</p>
-<p>(A damaged
-configuration should not show up with firmware 106 and newer, which checks the stored blocks at power-up and
-replaces a damaged one with the defaults; if <code>#Info</code> still shows <code>-1</code> somewhere, restoring the defaults fixes it.)</p>
+<h2 id="05-setup-calibration-1-restore-the-defaults">1. Check the stored settings<a class="headerlink" href="#05-setup-calibration-1-restore-the-defaults" title="Permanent link">&para;</a></h2>
+<p>If the board has only its bootloader, <a href="#07-firmware-update">flash the STEPFOC application</a> first.
+At first boot this firmware initializes blank motor settings. On a new board with blank <abbr title="the non-volatile memory on the driver that holds its configuration">EEPROM</abbr>, go straight to
+the motor parameters below, then calibrate.</p>
+<p>Flashing an application preserves the separate <abbr title="the non-volatile memory on the driver that holds its configuration">EEPROM</abbr>. If the driver ran another motor, its settings and
+compensation tables may still be present. Before discarding that setup, note the hardware version and batch date from
+<code>#Info</code>. Use the board label or provisioning record for its serial number. Send <code>#Default</code> before applying the new preset.
+Also use this procedure if old motor settings are implausible, such as a negative pole-pair count.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="05-setup-calibration-__tabbed_1_1" name="05-setup-calibration-__tabbed_1" type="radio" /><input id="05-setup-calibration-__tabbed_1_2" name="05-setup-calibration-__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="05-setup-calibration-__tabbed_1_1">Motor GUI</label><label for="05-setup-calibration-__tabbed_1_2">Terminal</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<p><em>Default</em> in the settings.</p>
+<p>For a deliberate reset, connect over <abbr title="the serial port of the driver, 3.3 V, 256000 baud by default">UART</abbr>. In <strong>Calibration</strong>, click <strong>#Default</strong> and confirm.</p>
 </div>
 <div class="tabbed-block">
 <div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#05-setup-calibration-__codelineno-0-1"></a>#Default
@@ -4076,7 +4081,7 @@ shaft between calibration and use: fix the magnet and calibrate again.</p>
 </tr>
 <tr>
 <td>success, but the <abbr title="Light-Emitting Diode">LED</abbr> stays on and no error is reported</td>
-<td>should not happen with firmware 106 and newer, which replaces a damaged configuration block with the defaults at power-up. If <code>#Info</code> shows <code>-1</code> somewhere, restore the defaults, enter the parameters and calibrate again</td>
+<td>Check the calibration state and motor parameters with <code>#Info</code>. If a motor setting is implausible, such as a negative pole-pair count, <a href="#05-setup-calibration-1-restore-the-defaults">restore defaults</a>, reapply the motor settings and calibrate again. An unwritten hardware version or batch date can read <code>-1</code> on a healthy new board.</td>
 </tr>
 </tbody>
 </table>
@@ -4657,7 +4662,7 @@ is set, and every save writes the value held in RAM over the stored one.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="05-setup-saving-__tabbed_2_1" name="05-setup-saving-__tabbed_2" type="radio" /><input id="05-setup-saving-__tabbed_2_2" name="05-setup-saving-__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="05-setup-saving-__tabbed_2_1">Motor GUI</label><label for="05-setup-saving-__tabbed_2_2">Terminal</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<p><em>Default</em> in the settings.</p>
+<p>Over <abbr title="the serial port of the driver, 3.3 V, 256000 baud by default">UART</abbr>, open <strong>Calibration</strong>, click <strong>#Default</strong> and confirm.</p>
 </div>
 <div class="tabbed-block">
 <div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#05-setup-saving-__codelineno-1-1"></a>#Default
@@ -4674,10 +4679,9 @@ From firmware 110 it also sets the idle behaviour back to braking.</p>
 <p>The <abbr title="Controller Area Network, the bus between the host and the drivers">CAN</abbr> node ID is kept from firmware 109 (it is 0 only when no valid ID is stored); firmware 108 and older set it
 to 0. Note the hardware version and batch date <code>#Info</code> prints before you use it. The defaults are listed in the
 <a href="#reference-defaults">Defaults</a> reference.</p>
-<p>Use it before the first calibration of a motor, after a firmware update when the driver behaves oddly, and when
-the state shows nonsense values (a <code>-1</code> where a number should be). With firmware 106 and newer that should not
-happen: the driver checks the stored configuration at power-up and replaces a damaged block with the defaults by
-itself.</p>
+<p>This firmware initializes blank motor settings at first boot. On a new board with blank <abbr title="the non-volatile memory on the driver that holds its configuration">EEPROM</abbr>,
+apply the matching motor preset and calibrate. Use <code>#Default</code> before a preset when deliberately discarding
+a previous setup or recovering implausible motor settings. Then calibrate for the motor fitted to the drive.</p>
 <h2 id="05-setup-saving-where-it-is-kept-the-eeprom">Where it is kept: the <abbr title="the non-volatile memory on the driver that holds its configuration">EEPROM</abbr><a class="headerlink" href="#05-setup-saving-where-it-is-kept-the-eeprom" title="Permanent link">&para;</a></h2>
 <p>The configuration lives in an <abbr title="the non-volatile memory on the driver that holds its configuration">EEPROM</abbr> chip on the board (a 24C16, 2 KB), apart from the firmware: flashing a new
 firmware never touches it, and only the firmware's check at power-up decides to reset a part of it. Since

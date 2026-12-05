@@ -2317,7 +2317,7 @@ is set, and every save writes the value held in RAM over the stored one.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Motor GUI</label><label for="__tabbed_2_2">Terminal</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<p><em>Default</em> in the settings.</p>
+<p>Over <abbr title="the serial port of the driver, 3.3 V, 256000 baud by default">UART</abbr>, open <strong>Calibration</strong>, click <strong>#Default</strong> and confirm.</p>
 </div>
 <div class="tabbed-block">
 <div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>#Default
@@ -2334,10 +2334,9 @@ From firmware 110 it also sets the idle behaviour back to braking.</p>
 <p>The <abbr title="Controller Area Network, the bus between the host and the drivers">CAN</abbr> node ID is kept from firmware 109 (it is 0 only when no valid ID is stored); firmware 108 and older set it
 to 0. Note the hardware version and batch date <code>#Info</code> prints before you use it. The defaults are listed in the
 <a href="../../reference/defaults/">Defaults</a> reference.</p>
-<p>Use it before the first calibration of a motor, after a firmware update when the driver behaves oddly, and when
-the state shows nonsense values (a <code>-1</code> where a number should be). With firmware 106 and newer that should not
-happen: the driver checks the stored configuration at power-up and replaces a damaged block with the defaults by
-itself.</p>
+<p>This firmware initializes blank motor settings at first boot. On a new board with blank <abbr title="the non-volatile memory on the driver that holds its configuration">EEPROM</abbr>,
+apply the matching motor preset and calibrate. Use <code>#Default</code> before a preset when deliberately discarding
+a previous setup or recovering implausible motor settings. Then calibrate for the motor fitted to the drive.</p>
 <h2 id="where-it-is-kept-the-eeprom">Where it is kept: the <abbr title="the non-volatile memory on the driver that holds its configuration">EEPROM</abbr><a class="headerlink" href="#where-it-is-kept-the-eeprom" title="Permanent link">&para;</a></h2>
 <p>The configuration lives in an <abbr title="the non-volatile memory on the driver that holds its configuration">EEPROM</abbr> chip on the board (a 24C16, 2 KB), apart from the firmware: flashing a new
 firmware never touches it, and only the firmware's check at power-up decides to reset a part of it. Since
@@ -2447,7 +2446,7 @@ commands:</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 13, 2026 21:58:28 UTC">November 13, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 5, 2026 09:44:18 UTC">December 5, 2026</span>
   </span>
 
     

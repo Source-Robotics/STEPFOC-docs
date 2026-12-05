@@ -45,7 +45,7 @@ The [Defaults](https://docs.source-robotics.com/STEPFOC-docs/110/reference/defau
 ## The defaults
 
 === "Motor GUI"
-    *Default* in the settings.
+    Over UART, open **Calibration**, click **#Default** and confirm.
 
 === "Terminal"
     ```
@@ -64,10 +64,9 @@ The CAN node ID is kept from firmware 109 (it is 0 only when no valid ID is stor
 to 0. Note the hardware version and batch date `#Info` prints before you use it. The defaults are listed in the
 [Defaults](https://docs.source-robotics.com/STEPFOC-docs/110/reference/defaults/) reference.
 
-Use it before the first calibration of a motor, after a firmware update when the driver behaves oddly, and when
-the state shows nonsense values (a `-1` where a number should be). With firmware 106 and newer that should not
-happen: the driver checks the stored configuration at power-up and replaces a damaged block with the defaults by
-itself.
+This firmware initializes blank motor settings at first boot. On a new board with blank EEPROM,
+apply the matching motor preset and calibrate. Use `#Default` before a preset when deliberately discarding
+a previous setup or recovering implausible motor settings. Then calibrate for the motor fitted to the drive.
 
 ## Where it is kept: the EEPROM
 

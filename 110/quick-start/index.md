@@ -19,7 +19,7 @@ Nothing else is assumed: no experience with motor drivers, a terminal or a progr
 |---|---|---|
 | [1. Fit the motor](https://docs.source-robotics.com/STEPFOC-docs/110/quick-start/1-motor/) | Fit the magnet, mount the board on the motor, solder the coils | A driver on its motor, wired |
 | [2. Connect](https://docs.source-robotics.com/STEPFOC-docs/110/quick-start/2-connect/) | Connect the supply and the PC, open Motor GUI or a terminal | A driver that talks to your PC |
-| [3. Calibrate](https://docs.source-robotics.com/STEPFOC-docs/110/quick-start/3-calibrate/) | Restore the defaults, enter the motor's values, calibrate, set the current limit, save | A calibrated driver that keeps its settings |
+| [3. Calibrate](https://docs.source-robotics.com/STEPFOC-docs/110/quick-start/3-calibrate/) | Check the stored settings, enter the motor's values, calibrate, set the current limit, save | A calibrated driver that keeps its settings |
 | [4. First moves](https://docs.source-robotics.com/STEPFOC-docs/110/quick-start/4-first-moves/) | Turn the motor at a speed, move it to a position, stop it | A motor that follows commands |
 
 Each step links the page that explains it. Follow the link when a step is not clear or something fails.
