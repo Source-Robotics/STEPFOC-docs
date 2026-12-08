@@ -17,8 +17,8 @@ everything it saved, and nothing has to be measured again. Two things are worth 
 
 - **Save once more.** A save with 110 or older could store a wrong value without any error. Check the settings, then
   send `#Save` ([Saving the configuration](../05-setup/saving.md)).
-- **Calibrate again if the driver has behaved oddly** since a calibration on 109 or 110. 111 also checks the angle offset
-  at the end of `#Cal`.
+- **Calibrate again if the driver has behaved oddly** since a calibration on 109 or 110, where the motor can turn freely.
+  111 also checks the angle offset at the end of `#Cal`.
 
 What else changes:
 
