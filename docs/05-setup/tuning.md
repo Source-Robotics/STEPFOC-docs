@@ -18,7 +18,8 @@ before you calibrate: the encoder table that follows a calibration runs at 80 % 
 
 `#Ilim` clamps the limit to
 the driver's 2800 mA and takes the magnitude of a negative number. The
-firmware does not trip on phase current by itself and does not monitor the driver stage. A limit above the motor's
+firmware does not trip on phase current by itself and does not monitor the driver stage. (From firmware 111 you can
+switch on [an overcurrent error](../06-operation/errors.md#the-overcurrent-error).) A limit above the motor's
 rating overheats the motor.
 
 !!! note "Over CAN"
@@ -161,6 +162,37 @@ bench drive: the d-axis voltage against the cross-coupling the motor's inductanc
 ticks/s, fitted over 15 points. 0 switches it off; 1 to 500 µs are accepted. It is not kept by Save, so 166 µs is in
 force after every power-up.
 
+## Smoother motion between commands
+
+A host that sends positions over CAN at a fixed rate sends a staircase. Between two frames the setpoint stands still,
+and the motor feels every step.
+
+From firmware 111 parameter 94 keeps the setpoint moving between the frames, at the speed sent with the last one. It
+works in position and PD modes, with Send_data_pack_1 and Send_data_pack_PD.
+
+1. Make the host send the right speed with every position. A wrong speed makes the motion worse.
+2. Set parameter 94 to about 1.5 times the time between two frames, in ms: 6 for a host that sends every 4 ms.
+3. Set it again after every start. It is not saved, and 0 (off) is the default.
+
+When the frames stop, the setpoint runs on for that time, then stands. So keep it short; 100 ms is the most.
+
+On the bench, with stiff gains, at two turns per second and 250 frames per second, the current pulse at the host's rate
+fell from 15.5 to 0.1 mA on a 40 mm stepper, from 11.7 to 0.3 on a 60 mm one and from 12.2 to 0.4 on a 20 mm one.
+
+## A speed limit in torque and PD modes
+
+The velocity limit does not apply in torque (current) and PD modes. From firmware 111 parameter 101 sets a speed limit
+for them.
+
+Below the limit nothing changes. Beyond it the driver takes the push away and brakes, with the velocity gains `Kpv` and
+`Kiv`.
+
+It is at least 2000 ticks/s, or 0 for off, the default. Save keeps it.
+
+!!! warning "It is not a safety function"
+    A motor can pass the limit for a moment, a bare one most of all. The limit works only as well as the velocity gains
+    do.
+
 ## The finer points of the velocity loop
 
 Two settings for special cases, both off by default and not kept by Save:
@@ -192,11 +224,12 @@ explains the loop.
 ## Limits
 
 - The velocity limit (`#Vlimit`, 800000 by default) clamps the speed the loops may command, in encoder ticks per
-  second. A rough maximum for your motor is 0.8 × V × KV × 16384 / 60 ticks per second, with KV from calibration
+  second, in position and velocity modes. A rough maximum for your motor is 0.8 × V × KV × 16384 / 60 ticks per second, with KV from calibration
   and V the lower of the voltage limit and the supply voltage.
 - The voltage limit (`#Vlim`) clamps the voltage of the current loops in mV. It is 6000 mV by default: a stepper's
   low resistance makes the current loop unstable with the full supply voltage, and the firmware's own guidance is
   6000 mV for a phase resistance below 2 Ω. The limit also caps the top speed. 0, or a value above the supply
   voltage, uses the supply voltage.
+- The speed limit of torque and PD modes is [parameter 101](#a-speed-limit-in-torque-and-pd-modes), from firmware 111.
 - `#Rstint 1` resets the integrators on every new setpoint, which avoids windup when a program sends one setpoint
   after another with large steps.

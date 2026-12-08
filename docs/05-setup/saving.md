@@ -18,6 +18,8 @@ From firmware 109 also the tool id and the watchdog fallback, the anti-cogging s
 with its mode and scale, and the encoder table with its on/off switch, parameter 56 and the current-sense zero
 trims. From firmware 110 also the idle behaviour (`#Brake` / `#Coast`, Send_Settings or parameter 18).
 
+From firmware 111 also the anti-cogging in PD and torque modes (parameter 95) and their speed limit (parameter 101).
+
 Over CAN, Send_Save_config does the same. Save after calibration, after tuning, and after changing the node
 ID. The runs after a calibration save by themselves when they succeed.
 
@@ -28,7 +30,9 @@ Some settings are not kept and start from their defaults at every power-up:
 - the parameters of firmware 109 that tune the loops: the speed estimate (direct PLL at 60 Hz), the commutation
   delay compensation (166 µs), the fast reading and PWM paths (on), the sin/cos table (off), the position input
   filter and the velocity-integral deadband (off), the anti-cogging identification speed, the d-axis current, and
-  the capture and histogram settings.
+  the capture and histogram settings;
+- from firmware 111, the setpoint that runs on between commands (parameter 94) and the overcurrent error (parameter 96):
+  both are off.
 
 The [Defaults](../reference/defaults.md) reference marks each setting, and the
 [parameter table](../reference/can/parameters.md#every-parameter) says for every parameter whether it is kept.
@@ -41,6 +45,13 @@ The [Defaults](../reference/defaults.md) reference marks each setting, and the
 !!! note "The serial number"
     This firmware does not read the serial number back from the EEPROM at power-up: `#SERNUM` reports 1 until it
     is set, and every save writes the value held in RAM over the stored one.
+
+!!! warning "Firmware 110 and older can store a wrong value"
+    A save while the motor holds a position, as `#Cal` does at its end, could keep part of an old value without any
+    error (known issue KI-20). Update to 111, or send `#Idle`, then `#Save` again, before you switch the driver off.
+
+Firmware 111 reads back what it stored and writes it again until it is right. On the bench 7 of 18 such saves went wrong
+before, and none of 65 with 111.
 
 ## The defaults
 
@@ -58,7 +69,7 @@ gripper flag, the heartbeat rate and the watchdog.
 
 From firmware 109 it also clears the tool id, the watchdog
 fallback, the anti-cogging set, the encoder table and its zero trims, and sets parameter 56 back to its default.
-From firmware 110 it also sets the idle behaviour back to braking.
+From firmware 110 it also sets the idle behaviour back to braking, and from 111 it switches parameters 95 and 101 off.
 
 The CAN node ID is kept from firmware 109 (it is 0 only when no valid ID is stored); firmware 108 and older set it
 to 0. Note the hardware version and batch date `#Info` prints before you use it. The defaults are listed in the
@@ -78,8 +89,8 @@ firmware 106 the configuration is in blocks, each with its own checksum; firmwar
 |---|---|---|---|
 | calibration | 60-188, reserved 212-236 | 208 | pole pairs, R, L, Kt, KV, flux linkage, angle offset, phase order, commutation direction, the current gains |
 | settings 1 | 44-180 | 192 | CAN ID, limits, the other gains, watchdog, heartbeat, thermistor, LED, gripper flag |
-| settings 2 (109) | 260-312 | 256 | tool id, watchdog fallback, the product stamp, the calibration ID, from 110 the idle behaviour; reserved slots |
-| anti-cogging (109) | 324-879 | 320 | the harmonics, the table, mode and scale |
+| settings 2 (109) | 260-312 | 256 | tool id, watchdog fallback, the product stamp, the calibration ID, from 110 the idle behaviour, from 111 the speed limit of torque and PD modes; reserved slots |
+| anti-cogging (109) | 324-879 | 320 | the harmonics, the table, mode and scale, from 111 parameter 95 |
 | encoder table (109) | 884-1147 | 880 | the table, its on/off switch, parameter 56, the current-sense zero trims |
 
 At power-up a block whose checksum does not match is read again, up to three times. If it still does not match,

@@ -8,7 +8,7 @@ is not calibrated or while an error is active.
 stateDiagram-v2
     [*] --> NotCalibrated: power-up, no saved calibration
     [*] --> Idle: power-up, saved calibration
-    NotCalibrated --> Calibration: #Cal
+    NotCalibrated --> Calibration: #Cal, parameter 97
     Calibration --> Idle: success, #Save
     Calibration --> NotCalibrated: a test fails
     Idle --> ControlMode: a setpoint
@@ -32,7 +32,16 @@ passing through idle; a fault is any of the errors on [Errors and recovery](erro
 | Open loop | steps the motor like a plain stepper driver, without the encoder and without a current limit; see [Open-loop stepping](#open-loop-stepping) | `#Openloop` (continuous), `#gosteps` (a number of microsteps) | electrical rad/s; microsteps |
 | HALL | spins until a sensor on ADDITIONAL2 triggers, then holds the position reached; with a level trigger only while the pin stays at that level | `#HALL`, Send_data_pack_HALL | encoder ticks/s |
 | Gripper | runs the gripper state machine: move to a jaw position with a speed and a current limit | `#Grippos`, Send_gripper_data_pack (with `#Gripper 1`) | 0 to 255 |
-| Calibration | the calibration routine, and the angle-offset step alone | `#Cal`, `#Calangle`, `#Gripcal` | — |
+| Calibration | the calibration routine, and the angle-offset step alone | `#Cal`, `#Calangle`, `#Gripcal`; from firmware 111 parameter 97 | — |
+
+From firmware 111 three parameters change how the modes behave; all are off by default:
+
+- **94**: in position and PD modes the setpoint keeps moving between two CAN frames
+  ([Smoother motion between commands](../05-setup/tuning.md#smoother-motion-between-commands));
+- **95**: the anti-cogging works in PD and torque modes too
+  ([In PD and torque modes](../05-setup/anti-cogging.md#in-pd-and-torque-modes));
+- **101**: a speed limit for PD and torque modes
+  ([A speed limit in torque and PD modes](../05-setup/tuning.md#a-speed-limit-in-torque-and-pd-modes)).
 
 ## Braking in idle
 

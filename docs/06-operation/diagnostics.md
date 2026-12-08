@@ -16,14 +16,16 @@ what to do about each are on [Errors and recovery](errors.md).
 | Line | Says |
 |---|---|
 | `encoder table:` | `on, error … deg p-p`, `measured, off` or `not measured` ([Encoder table and anti-cogging](../05-setup/anti-cogging.md)) |
-| `anti-cogging:` | `on (harmonics)`, `on (table)`, `identified, off` or `not identified`, and `, saved` when it is the saved set |
+| `anti-cogging:` | `on (harmonics)`, `on (table)`, `identified, off` or `not identified`; `, also PD and torque` with parameter 95 (from 111), and `, saved` when it is the saved set |
 | `current-sense zero trim:` | the two trims in counts, and whether the zero measured with the bridge switching is in use |
 | `delay compensation:` | the commutation delay in µs, or `off` ([Commutation delay compensation](../05-setup/tuning.md#commutation-delay-compensation)) |
 | `speed estimate:` | `moving average`, `PLL, … Hz` or `direct PLL, … Hz` ([The speed estimate](../05-setup/tuning.md#the-speed-estimate)) |
 | `fast reading / fast PWM:` | the two register paths of the control loop, `on` or `off` |
 | `input filter:`, `integral deadband:` | parameters 74 and 75, or `off` |
+| `setpoint runs on:`, `current error above:` | from firmware 111: parameters 94 in ms and 96 in mA, or `off` |
+| `speed limit in torque and PD modes:` | from firmware 111: parameter 101 in ticks/s, or `off` |
 | `after #Calangle (parameter 56):` | what follows a `#Calangle`: `anti-cogging, then save` or `nothing` |
-| `running:` | only while one runs: `calibration`, `encoder table`, `anti-cogging identification`, or `the runs after the calibration` |
+| `running:` | only while one runs: `calibration`, `encoder table`, `offset check` (from 111), `anti-cogging identification`, or `the runs after the calibration` |
 
 Before that section `#Info` prints, beside what it printed before:
 
@@ -113,6 +115,8 @@ idle. What the features cost while turning:
 | fast reading off | 71 | +14 |
 | fast PWM off | 72 | +4 |
 
+With firmware 111's new features switched on as well, the loop took up to 145 µs of its 160.
+
 Without the two fast paths the loop would take about 148 µs while turning, too close to 160 for comfort: leave
 them on. They read the ADC and the encoder and write the PWM by register instead of through the library calls,
 with every wait bounded; the current noise stayed the same.
@@ -125,7 +129,8 @@ loop saw and did, which a host polling over the bus cannot see.
 Parameters 24 to 33 set it up and report on it,
 Send_Buffer_Read with kind 0 reads it ([Reading the capture](../reference/can/parameters.md#reading-the-capture);
 the signals are listed under [Capture and histogram](../reference/can/parameters.md#capture-and-histogram)).
-While the encoder table or the anti-cogging run turns the motor, a capture is not armed: the runs use its memory.
+While the encoder table, the offset check or the anti-cogging run turns the motor, a capture is not armed: the runs use
+its memory.
 
 A step response, 1024 samples of speed, current and position error, one every 2 loops (0.33 s):
 
@@ -164,7 +169,7 @@ watchdog's included, and the time after it. The capture calls (`Send_Parameter`,
 ## Memory
 
 The drive's microcontroller has 128 KB of flash, of which the bootloader takes 12 KB, and 20 KB of RAM. Firmware
-109 uses about 91 % of the 116 KB application flash and 65 % of the RAM for fixed data, which leaves about
+111 uses about 98 % of the 116 KB application flash and 66 % of the RAM for fixed data, which leaves about
 7 KB for the stack and the heap.
 
 Parameter 83 (`#Par 83`, or Send_Get_Parameter(83)) is the margin check: the
@@ -180,5 +185,5 @@ angle, such as the cogging current at a steady speed.
 
 Parameter 35 picks the signal, 34 starts it (1 electrical
 angle, 2 motor turn) and stops it (0), 36 counts the samples, and Send_Buffer_Read with kind 1 reads the count and
-the sum of each bin. The anti-cogging identification uses it the same way; while it runs, parameters 34 and 35
+the sum of each bin. The anti-cogging identification and the offset check use it the same way; while one runs, parameters 34 and 35
 refuse a write.

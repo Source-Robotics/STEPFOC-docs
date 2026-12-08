@@ -77,18 +77,19 @@ More: [Motor parameters and calibration](../05-setup/calibration.md).
         #Cal
         ```
 
-4. Keep the shaft free until the end, about a minute more after the log below.
+4. Keep the shaft free until the end, a minute or two more after the log below.
 
 The LED flashes, the motor turns in both directions, and the driver reports each step: the pole pairs, the magnet,
 the supply, the parameters you entered, the open-loop spin, the angle offset, the motor constants, and finally
 
 ```
 Calibration success!
-Next, by itself: the encoder table, then anti-cogging (about a minute; keep the shaft free). Everything is saved when they finish (#Encal state, #Cogcal state)
+Next, by itself: the encoder table, the offset check, then anti-cogging (a minute or two; keep the shaft free). Everything is saved when they finish (#Encal state, #Cogcal state)
 Going to idle!
 ```
 
-The driver then goes on to measure the encoder table and the anti-cogging, and saves everything when they succeed.
+The driver then goes on to measure the encoder table, to check the angle offset (from firmware 111; the motor turns
+faster there) and to measure the anti-cogging. It saves everything when they succeed.
 
 A failed step names itself, and the log ends with `Calibration failed!`. `Magnet test: Failed` is the magnet;
 `Phase order is wrong!` means the motor did not turn or did not respond: check the four wires, the supply, and

@@ -54,8 +54,10 @@ come back most:
 | the motor does not move in the open-loop step | a coil open or not soldered; calibration then fails at the next step with `Phase order is wrong!` |
 | `Phase order is wrong!` | the motor did not respond to the commutation check; wiring, current limit, magnet |
 | calibration succeeds, the motor then runs badly or in the wrong direction | the magnet slipped on the shaft; glue it and calibrate again |
-| after `Calibration success!` the motor turns slowly by itself for about a minute | the encoder table and the anti-cogging that follow a `#Cal`; let them finish, they save everything ([What follows the calibration](../05-setup/calibration.md#what-follows-the-calibration)) |
+| after `Calibration success!` the motor turns by itself for a minute or two | the encoder table, the offset check (faster, from firmware 111) and the anti-cogging that follow a `#Cal`; let them finish, they save everything ([What follows the calibration](../05-setup/calibration.md#what-follows-the-calibration)) |
 | the runs after the calibration stopped: `#Info` shows the encoder table or the anti-cogging not on | a command came in, the shaft was blocked or an error came up; the state is in parameters 52 and 43 ([When a run fails](../05-setup/anti-cogging.md#checking-them)). `#Save` keeps the calibration; `#Encal all` runs both again |
+| a calibration over CAN does not start: parameter 97 does not read 1 | the driver refuses without an answer. It must run firmware 111, be idle, have no error except "not calibrated", and not be in gripper mode ([Calibrating over CAN](../05-setup/calibration.md#calibrating-over-can)) |
+| the driver is silent for about half a second at the end of a calibration | it is saving; wait |
 | the anti-cogging does not switch on (parameter 37 stays 0) | no set is identified for that form; run `#Cogcal save`, or calibrate. After an encoder table measured on its own the set is switched off until it is identified again |
 | calibration succeeds but the LED stays on and `#Error` shows nothing | should not happen with firmware 106 and newer, which replaces a damaged configuration block with the defaults at power-up; if `#Info` shows `-1`: `#Default`, parameters, calibrate again |
 
@@ -68,6 +70,9 @@ come back most:
 | weak torque | `#Ilim` low; the supply's current limit; the wrong `#R`/`#L` (the computed current gains are off) |
 | the motor is hot | normal for a stepper at its rated current; lower `#Ilim`, enable the thermistor |
 | it stops with a Vbus error when decelerating | the supply cannot absorb the returned energy; a different supply, or a brake resistor |
+| it stops with a current error | the current stayed above parameter 96 (off unless something sets it): raise it above the current limit, or find what loads the motor ([The overcurrent error](../06-operation/errors.md#the-overcurrent-error)) |
+| it passes the speed limit of torque and PD modes for a moment | normal: the limit brakes with `#Kpv` and `#Kiv` ([A speed limit in torque and PD modes](../05-setup/tuning.md#a-speed-limit-in-torque-and-pd-modes)) |
+| after a restart a limit, a gain or the calibration is wrong, though it was saved | a save on firmware 110 or older stored a wrong value (known issue KI-20): update to 111, set it again and save |
 | it stops with a velocity error | the speed passed 30,000,000 ticks/s, a fixed threshold that `#Vlimit` does not change: a runaway, so check the magnet and the calibration |
 | it loses position with a load | that is a torque limit: a stepper under FOC does not lose steps, it falls behind; raise `#Ilim` within the motor's rating, or more motor |
 | it holds position with a sawtooth noise | the position loop gain; the magnet distance |
@@ -93,9 +98,11 @@ a short. Near 2.8 A the driver needs cooling.
 ## After a firmware update
 
 `#Info` shows the new release. If the values look wrong or the LED stays on: `#Default`, enter the motor
-parameters, `#Cal`, `#Save`. A release note says when an update clears the calibration. After an update to 109,
+parameters, `#Cal`, `#Save`. A release note says when an update clears the calibration.
+
+After an update from 108 or older,
 [Upgrading from older firmware](../07-firmware/upgrading.md) says what to run: a calibration, then the velocity
-gains.
+gains. From 109 or 110 to 111 nothing has to be run.
 
 A Vbus error right after power-up, cleared by `#Clear`, was the supply ramping up; from firmware 109 a low supply is
 not checked in the first 500 ms.

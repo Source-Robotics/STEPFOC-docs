@@ -38,7 +38,8 @@ status requests (Send_Respond_…), Send_Get_Parameter and Send_Buffer_Read. Fro
 
 What does not: the other
 setting frames (gains, limits, Idle, Clear, Settings, Send_Parameter) and every UART command (known issue KI-11).
-While the encoder table or the anti-cogging is measured, the driver feeds it itself.
+While the encoder table or the anti-cogging is measured, the driver feeds it itself; from firmware 111 all through a
+calibration. Before, a saved watchdog could trip during `#Cal`.
 
 ## What a trip does
 
