@@ -28,6 +28,11 @@ connect anything; the few rules here are the ones that destroy a driver, a motor
     Never unplug a motor, or a power cable in the daisy chain, while the driver is powered. The inductive kick of
     the coils and the arcing at the connector damage the driver stage.
 
+!!! warning "Plug and unplug the UART adapter with the supply off"
+    Switch the supply off before you plug or unplug the UART adapter, and never pull it during a calibration. A
+    connector pulled while the motor draws current can let go of its ground pin first: the current that ran through
+    the adapter's ground then runs through the microcontroller's signal pins and can destroy the chip.
+
 !!! warning "Static electricity"
     Static electricity damages the microcontroller, the encoder chip and the driver stage. Unplug the supply and
     touch earthed metal before you handle the board, and hold it by its edges, away from the chips and the pads.

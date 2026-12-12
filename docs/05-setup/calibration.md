@@ -17,6 +17,11 @@ per motor; the result is kept by saving.
     Calibration spins the motor in both directions, fast at times. Fix the motor to the bench and take everything
     off the shaft.
 
+!!! warning "Leave the cables alone until it has saved"
+    Do not unplug the UART adapter, or any other cable, while a calibration runs: pulled under current, the UART
+    cable can destroy the microcontroller ([Safety](../02-safety.md)). Wait until the whole run has finished and
+    saved, two to three minutes after `#Cal`, then switch the supply off before you unplug anything.
+
 !!! tip "Supply voltage"
     Calibrate at 24 V. From firmware 109 KV and Kt no longer depend on the supply or on `#Vlim`: the spins that
     measure them run at their own 6 V limit, and yours is put back afterwards.
