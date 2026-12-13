@@ -15,7 +15,7 @@ what to do about each are on [Errors and recovery](errors.md).
 
 | Line | Says |
 |---|---|
-| `encoder table:` | `on, error … deg p-p`, `measured, off` or `not measured` ([Encoder table and anti-cogging](../05-setup/anti-cogging.md)) |
+| `encoder table:` | `on, error … deg p-p`, `measured, off` or `not measured` ([Encoder table and anti-cogging](../05-setup/anti-cogging.md)); from firmware 112 the same for a table a host wrote, and `#Encal state` or bit 28 of parameter 79 says whose it is |
 | `anti-cogging:` | `on (harmonics)`, `on (table)`, `identified, off` or `not identified`; `, also PD and torque` with parameter 95 (from 111), and `, saved` when it is the saved set |
 | `current-sense zero trim:` | the two trims in counts, and whether the zero measured with the bridge switching is in use |
 | `delay compensation:` | the commutation delay in µs, or `off` ([Commutation delay compensation](../05-setup/tuning.md#commutation-delay-compensation)) |
@@ -115,7 +115,8 @@ idle. What the features cost while turning:
 | fast reading off | 71 | +14 |
 | fast PWM off | 72 | +4 |
 
-With firmware 111's new features switched on as well, the loop took up to 145 µs of its 160.
+With firmware 111's new features switched on as well, the loop took up to 145 µs of its 160, and with firmware 112's
+(parameters 103 and 104) up to 150 µs.
 
 Without the two fast paths the loop would take about 148 µs while turning, too close to 160 for comfort: leave
 them on. They read the ADC and the encoder and write the PWM by register instead of through the library calls,

@@ -26,9 +26,12 @@
 # `#Close` during a calibration and parameters 90-93).
 # 2026-12-08: checked against firmware 111 (tag V111): KI-20 and KI-21 are new here and fixed in 111; the others are
 # still there.
+# 2026-12-13: checked against firmware 112 (commit 9969438 of the firmware-112 branch, before V112 was tagged): KI-10
+# is fixed in 112 by parameter 103 (a threshold of your own; the fixed one stays), KI-22 is new here and fixed in 112;
+# the others are still there (112 adds only parameters 102 to 104 and the voltage limit's load).
 
 components:
-  firmware: {name: STEPFOC firmware, version: "111"}
+  firmware: {name: STEPFOC firmware, version: "112"}
 
 issues:
   - id: KI-1
@@ -136,10 +139,12 @@ issues:
     component: firmware
     summary: The velocity error trips only above a fixed 30,000,000 ticks/s, about 1830 revolutions per second and far
       above any speed a stepper reaches; `#Vlimit` does not change it, so it does not catch a motor that runs away.
-    workaround: Watch the speed in your host and send Send_Idle or Send_ESTOP when it is wrong.
-    page: 06-operation/errors.md
-    title: Errors and recovery
-    status: open
+    workaround: Update to 112 and set parameter 103 above every speed you use. On older firmware watch the speed in your
+      host and send Send_Idle or Send_ESTOP when it is wrong.
+    page: 06-operation/errors.md#a-speed-error-threshold
+    title: "Errors: a speed error threshold"
+    status: fixed
+    fixed_in: "112: parameter 103 sets a threshold of your own (off until you set it); the fixed one stays"
     since: 2026-11-04
 
   - id: KI-11
@@ -231,3 +236,16 @@ issues:
     status: fixed
     fixed_in: "111: the gripper reads not calibrated from the start of a calibration until it has ended well"
     since: 2026-12-08
+
+  - id: KI-22
+    component: firmware
+    summary: On a board whose settings were saved by firmware from before the voltage limit, parameter 17 reads -1.
+      That means the supply voltage, but a host cannot write -1 back, so reading every setting and writing it back
+      fails. On such a board `#Cal` also leaves 6000 mV saved as the voltage limit.
+    workaround: "Update to 112. On older firmware write 0 to parameter 17 (the same: the supply voltage), or the limit
+      you want, and save."
+    page: 07-firmware/upgrading.md#from-111-to-112
+    title: "Upgrading: from 111 to 112"
+    status: fixed
+    fixed_in: "112: a negative voltage limit from the EEPROM loads as 0"
+    since: 2026-12-13

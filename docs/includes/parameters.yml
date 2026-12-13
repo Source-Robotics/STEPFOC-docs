@@ -12,7 +12,8 @@
 #
 # Every fact here was checked against the firmware source (constants.h, communication_CAN.cpp Param_get/Param_set,
 # scope.cpp, encal.cpp, cogcal.cpp, sound.cpp, EEPROM.cpp) at tag V109; parameter 18 and 90 to 93 (firmware 110) at
-# commit a84ead2 of the gripper-110 branch, before V110 was tagged; 61 and 94 to 101 (firmware 111) at tag V111.
+# commit a84ead2 of the gripper-110 branch, before V110 was tagged; 61 and 94 to 101 (firmware 111) at tag V111; 102
+# to 104 and 17's load (firmware 112) at commit 9969438 of the firmware-112 branch, before V112 was tagged.
 
 groups:
   watchdog:
@@ -175,7 +176,10 @@ params:
     access: rw
     value: "mV, 0-60000 (outside: refused); 0 = the supply voltage"
     saved: "yes"
-    description: The voltage limit of the current loops (Send_Voltage_Limit, `#Vlim`).
+    description: >
+      The voltage limit of the current loops (Send_Voltage_Limit, `#Vlim`). On a board whose settings were saved by
+      firmware from before the voltage limit, firmware 111 and older read -1 here, which also means the supply
+      voltage; a host could not write that back. From firmware 112 such a board reads 0.
   PARAM_BRAKE_COAST:
     group: readback
     access: rw
@@ -382,7 +386,20 @@ params:
     access: rw
     value: "mA, -3000 to 3000 (outside: refused). Default 0"
     saved: "no"
-    description: The d-axis current setpoint, as `#Id`. It makes no torque, only more current in the coils.
+    description: >
+      The d-axis current setpoint, as `#Id`. It makes no torque, only more current in the coils. From firmware 112
+      parameter 104 can add a d current that follows the load on top of it.
+  PARAM_ID_FOLLOW:
+    group: current
+    access: rw
+    value: "mA of d current per A of the q current setpoint, 0-500 (outside: refused), 0 = off. Default 0"
+    saved: yes, settings block 2
+    description: >
+      A d current that follows the load, on top of parameter 58, in position, velocity, torque and PD modes and the
+      watchdog's hold and descend. It follows over about 5 ms and is taken back as the voltage goes from 85 % of the
+      voltage limit to the limit
+      ([A d current that follows the load](../../05-setup/tuning.md#a-d-current-that-follows-the-load)). Added in
+      firmware 112.
   PARAM_THETA_OFFSET:
     group: current
     access: rw
@@ -470,6 +487,16 @@ params:
       for a moment: it is not a safety function
       ([A speed limit in torque and PD modes](../../05-setup/tuning.md#a-speed-limit-in-torque-and-pd-modes)). Added
       in firmware 111.
+  PARAM_OVERSPEED:
+    group: speed
+    access: rw
+    value: "ticks/s, 2000-2000000, or 0 = off (anything else: refused). Default 0"
+    saved: yes, settings block 2
+    description: >
+      A speed error threshold of your own. When the speed stays above it for about 1 ms while the drive drives the
+      motor (every mode but idle, and the watchdog's hold and descend), the driver stops with a velocity error and
+      brakes or coasts as parameter 18 says. The motor then no longer holds
+      ([A speed error threshold](../../06-operation/errors.md#a-speed-error-threshold)). Added in firmware 112.
 
   # ------------------------------------------------------------ anti-cogging
   PARAM_COGGING_MODE:
@@ -533,13 +560,34 @@ params:
     saved: the table, when started with 2 or 3
     description: >
       Measures the encoder table: the field turns the rotor open loop one shaft turn forward and one back at 2048
-      ticks/s (about 20 s). The shaft must be free.
+      ticks/s (about 20 s). The shaft must be free. From firmware 112 a table measured here replaces one a host
+      wrote (102 then reads 0).
   PARAM_ENCAL_USE:
     group: encoder
     access: rw
-    value: "1 on, 0 off; 1 only when a table was measured; refused while one is being measured"
+    value: "1 on, 0 off; 1 only when there is a table (measured, or from firmware 112 written by a host); refused while one is being measured"
     saved: yes, encoder block
-    description: Corrects the encoder reading with the table.
+    description: >
+      Corrects the encoder reading with the table. From firmware 112 switching it makes no step in the drive's own
+      position loop; the position it reports moves by the table's value at that angle.
+  PARAM_ENCAL_TAKE:
+    group: encoder
+    access: rw
+    value: >
+      Write 1: take the table written to buffer 5; 0: forget what was written there. Read 0 the table in RAM, if
+      there is one, is the drive's own; 1 it was written by a host. The last take was refused, and the table in
+      force is as before: 10 not all 128 entries were written, 11 an entry beyond 30° electrical or over 4° of the
+      shaft peak to peak, 12 the mean beyond 2° electrical, 13 a calibration or a run after one is going (or the
+      pole pairs are 0)
+    saved: the table taken, by Save (encoder block)
+    description: >
+      An encoder table measured outside the drive, for a motor that cannot turn freely where it is. Write its 128
+      entries with Send_Buffer_Write, kind 5, read them back with kind 5, then write 1. The drive checks the table
+      and uses it from the next control loop, in any mode. A refused take keeps the entries, so they can be read
+      back. Taking a table switches an anti-cogging that was on off: 37 then reads 0, and 43 reads 10 until it is
+      identified again
+      ([An encoder table from a host](../../05-setup/anti-cogging.md#an-encoder-table-from-a-host)). Added in
+      firmware 112.
   PARAM_ENCAL_PP:
     group: encoder
     access: r

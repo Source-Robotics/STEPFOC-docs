@@ -8,7 +8,39 @@ Firmware 109 changes how the driver measures and controls the motor more than an
 says what a driver keeps when it is updated to 109, what works at once, what has to be run, and how to go back.
 [Updating through the bootloader](update.md) is how to flash it.
 
-The later steps are smaller: [from 110 to 111](#from-110-to-111) and [from 109 to 110](#from-109-to-110).
+The later steps are smaller: [from 111 to 112](#from-111-to-112), [from 110 to 111](#from-110-to-111) and
+[from 109 to 110](#from-109-to-110).
+
+## From 111 to 112
+
+A driver updated from 111 keeps everything it saved, and nothing has to be measured again. It moves as it did on 111:
+every new setting is off until you set it.
+
+What is new, and off:
+
+- **An encoder table from a host** (parameter 102). The Python library 1.24 measures one from the motor's back-EMF
+  ([An encoder table from a host](../05-setup/anti-cogging.md#an-encoder-table-from-a-host)).
+- **A speed error threshold** (parameter 103)
+  ([A speed error threshold](../06-operation/errors.md#a-speed-error-threshold)).
+- **A d current that follows the load** (parameter 104)
+  ([A d current that follows the load](../05-setup/tuning.md#a-d-current-that-follows-the-load)).
+
+Save keeps 103 and 104 in two slots of settings block 2 that were reserved; a driver saved by 111 has 0 there, so
+they start off.
+
+What else changes:
+
+- **Switching the encoder table** with parameter 53, `#Encal on` or `#Encal off` makes no step in the position loop.
+- **The voltage limit of an old board.** A board whose settings were saved by firmware from before the voltage limit
+  read -1 in parameter 17 on 111 and older. That meant the supply voltage, but a host could not write it back, so
+  reading every setting and writing it back failed. 112 reads 0, which means the same. On such a board `#Cal` of 109
+  to 111 also left 6000 mV saved (known issue KI-22); 112 keeps the limit as it was. If the board should run at the 6000 mV
+  default, send `#Vlim 6000` and `#Save`.
+- **The Python library 1.24** has names for 102 to 104 and the encoder-table helpers. **Motor GUI 0.9.0** shows and
+  sets 103 and 104, and shows whose encoder table is in force. Older versions work, without these.
+
+112 was tested on bare 20, 40 and 60 mm stepper motors. An MSG gripper was not run on it. Going back to 111 was not
+tested.
 
 ## From 110 to 111
 

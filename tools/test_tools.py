@@ -316,6 +316,28 @@ hs = sync.uart_handlers(MODE_CALL_FIXTURE)
 check("C6 a handler that enters its mode through a function (#Gripcal, firmware 111) keeps its mode",
       hs[0]["mode"] == "gripper calibration" and hs[0]["kind"] == "Action", str(hs))
 
+EEPROM_RANGE_FIXTURE = """
+static void Load_settings2_from_eeprom()
+{
+  {
+    const float f = readFloat(OVERSPEED_EEPROM);
+    controller.overspeed = (f >= (float)OVERSPEED_MIN && f <= (float)OVERSPEED_MAX) ? (int)f : 0;
+  }
+}
+static void Set_Default_settings2_block()
+{
+  writeFloat(OVERSPEED_EEPROM, 0);
+}
+static void Write_settings2_block()
+{
+  writeFloat(OVERSPEED_EEPROM, (float)controller.overspeed);
+}
+"""
+dfl = {x["name"]: x for x in sync.defaults("    volatile int overspeed = 0; // ticks/s (parameter 103)\n",
+                                          EEPROM_RANGE_FIXTURE, "", "", "", "")}
+check("C7 a setting read into a local and taken only within its range (parameter 103, firmware 112) is kept by Save; "
+      "#Default gives 0", dfl["overspeed"]["saved"] == "yes" and dfl["overspeed"]["after_default"] == "0", str(dfl))
+
 # ---------------------------------------------------------------- E. the figures hook
 fig = load_module("figures_hook", ROOT / "hooks" / "figures.py")
 pair = "\n".join(["Text.", "", '![A board](a.webp#only-light){ width="9" }',

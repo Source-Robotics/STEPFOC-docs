@@ -233,7 +233,10 @@ READ_KEY = re.compile(r"^read(?:Int|Float)\(\s*(\w+)\s*\)$")
 READ_TERNARY = re.compile(r"^\(\s*read(?:Int|Float)\(\s*(\w+)\s*\)\s*==\s*(-?\d+)\s*\)\s*\?\s*(-?\d+)\s*:\s*(-?\d+)$")
 # a value read into a local first and then mapped (brake or coast, from firmware 110):
 #   const int saved = readInt(KEY);  controller.x = saved == 2 ? 1 : saved == 1 ? 0 : SOME_DEFAULT;
-READ_LOCAL = re.compile(r"\b(?:const\s+)?(?:int|int32_t)\s+(\w+)\s*=\s*readInt\(\s*(\w+)\s*\)\s*;")
+READ_LOCAL = re.compile(r"\b(?:const\s+)?(?:int|int32_t|float)\s+(\w+)\s*=\s*read(?:Int|Float)\(\s*(\w+)\s*\)\s*;")
+# a value read into a local and taken only when it lies in its range (parameters 103 and 104, from firmware 112):
+#   const float f = readFloat(KEY);  controller.x = (f >= MIN && f <= MAX) ? (int)f : 0;
+LOCAL_IN_RANGE = re.compile(r"^\((.+)\)\s*\?\s*(?:\(\s*\w+\s*\)\s*)?(\w+)\s*:\s*[\w.-]+$")
 WRITE_KEY = re.compile(r"\bwrite(?:Int|Float)\(\s*(\w+)\s*,\s*([^;]+?)\)\s*;")
 LIMIT = re.compile(r"[<>]=?\s*-?\s*(?:controller|PID)\.(\w+)")
 # The words that mark a value set from outside: a UART argument, or the data of a CAN frame.
@@ -285,8 +288,11 @@ def eeprom_facts(eeprom_cpp: str, constants_h: str) -> tuple[dict, dict, dict]:
             if field in loads:
                 continue
             m, t, c = READ_KEY.match(rhs), READ_TERNARY.match(rhs), local_cases(rhs, local)
+            r = LOCAL_IN_RANGE.match(rhs)
             if m:
                 loads[field] = {"key": m.group(1)}
+            elif r and r.group(2) in local and re.search(rf"\b{r.group(2)}\b", r.group(1)):
+                loads[field] = {"key": local[r.group(2)]}
             elif t:
                 loads[field] = {"key": t.group(1), "if": int(t.group(2)), "then": t.group(3), "else": t.group(4)}
             elif c:

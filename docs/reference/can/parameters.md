@@ -1,7 +1,7 @@
 # Parameters and buffers
 
-From firmware 109 a setting that has no command of its own is a **parameter**: a number from 1 to 101 (87 in firmware
-109, 93 in 110) behind one pair of commands, Send_Parameter (ID 36) to set it and Send_Get_Parameter (ID 37) to read it,
+From firmware 109 a setting that has no command of its own is a **parameter**: a number from 1 to 104 (87 in firmware
+109, 93 in 110, 101 in 111) behind one pair of commands, Send_Parameter (ID 36) to set it and Send_Get_Parameter (ID 37) to read it,
 answered with Respond_Parameter (ID 38). The identifier has room for only 64 command IDs, so new settings no longer
 use them up.
 
@@ -17,9 +17,14 @@ Firmware 111 adds 94 to 101 and makes 61, the angle offset, writable. They calib
 motion (94, 95, 101) and the current error (96). All of them are off until you set them. The library 1.23 has their
 [names](../python.md). They were tested over CAN; with `#Par` over UART they were not.
 
+Firmware 112 adds 102 to 104: an encoder table from a host (102), a speed error threshold (103) and a d current that
+follows the load (104). 103 and 104 are off until you set them, and Save keeps them. The library 1.24 has their
+[names](../python.md).
+
 The **buffers** are the larger data a drive holds: a capture of three signals, a histogram, the anti-cogging set
 and the encoder table. Send_Buffer_Read (ID 41) reads them in 8-byte frames, Respond_Buffer_Data (ID 42) carries
-them, and Send_Buffer_Write (ID 43) writes the anti-cogging set.
+them, and Send_Buffer_Write (ID 43) writes the anti-cogging set and, from firmware 112, an encoder table from a
+host (kind 5).
 
 Over UART, `#Par` does the same: `#Par` lists every parameter, `#Par 56` reads one, `#Par 56,0` sets it
 ([Status and utility](../uart/utility.md)).
@@ -67,7 +72,7 @@ Bit 0 is the least significant.
 | Bit | Set when |
 |---|---|
 | 0 | the motor is calibrated |
-| 1 | an encoder table is measured (in RAM) |
+| 1 | an encoder table is in RAM (measured, or from firmware 112 written by a host) |
 | 2 | the encoder table is in use (parameter 53) |
 | 3 | an anti-cogging set is in RAM (harmonics or table) |
 | 4 | anti-cogging is on (parameter 37 not 0) |
@@ -93,8 +98,11 @@ Bit 0 is the least significant.
 | 25 | the overcurrent error is on (parameter 96 not 0, firmware 111) |
 | 26 | the offset check is running (firmware 111) |
 | 27 | the speed limit of torque and PD modes is on (parameter 101 not 0, firmware 111) |
+| 28 | the encoder table in RAM was written by a host (parameter 102, firmware 112) |
+| 29 | the speed error threshold is on (parameter 103 not 0, firmware 112) |
+| 30 | the d current that follows the load is on (parameter 104 not 0, firmware 112) |
 
-Bits 28 to 31 are 0.
+Bit 31 is 0.
 
 ## Reading the capture
 

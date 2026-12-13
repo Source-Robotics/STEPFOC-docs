@@ -43,6 +43,13 @@ From firmware 111 three parameters change how the modes behave; all are off by d
 - **101**: a speed limit for PD and torque modes
   ([A speed limit in torque and PD modes](../05-setup/tuning.md#a-speed-limit-in-torque-and-pd-modes)).
 
+From firmware 112 two more, both off by default:
+
+- **103**: a speed error threshold, in every mode but idle
+  ([A speed error threshold](errors.md#a-speed-error-threshold));
+- **104**: a d current that follows the load, in position, velocity, torque and PD modes
+  ([A d current that follows the load](../05-setup/tuning.md#a-d-current-that-follows-the-load)).
+
 ## Braking in idle
 
 In idle the driver brakes by default: it keeps both coils shorted through the driver stage, so the motor resists

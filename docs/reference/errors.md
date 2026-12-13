@@ -27,7 +27,7 @@ Send_Respond_State_of_Errors (bits numbered from the most significant).
 | `encoder_error` | `Encoder error` | 0, 5 | the encoder reports no magnet (too weak a field) |
 | `Vbus_error` | `Vbus error` | 0, 4 | the supply is below 9 V or above `#Vmax` (29000 mV after `#Default`); from firmware 109 a low supply is not checked in the first 500 ms after power-up |
 | `Driver_error` | `Driver error (undervoltage, thermal shutdown, or overcurrent)` | 0, 3 | never in this firmware; reserved (STEPFOC reads no fault output of its driver stage) |
-| `Velocity_error` | `Velocity error` | 0, 2 | the speed exceeds 30,000,000 ticks/s, a fixed threshold (`Velocity_limit_error`), not `#Vlimit` |
+| `Velocity_error` | `Velocity error` | 0, 2 | the speed exceeds 30,000,000 ticks/s, a fixed threshold (`Velocity_limit_error`), not `#Vlimit`; from firmware 112 also: the speed stayed above parameter 103 for 1 ms while the driver drove the motor (0 = off, the default) |
 | `Current_error` | `Current error` | 0, 1 | from firmware 111: the motor current stayed above parameter 96 for 2.5 ms (0 = off, the default); never before |
 | `ESTOP_error` | `Received ESTOP command` | 0, 0 | Send_ESTOP was received, or from firmware 110 `#Estop` over UART |
 | `Calibrated` (0) | `Not calibrated` | 1, 7 (1 = calibrated) | the motor has not been calibrated |

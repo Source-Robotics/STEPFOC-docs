@@ -349,6 +349,11 @@
     "lengths": [],
     "responds": []
    },
+   "PARAM_ID_FOLLOW": {
+    "empty": false,
+    "lengths": [],
+    "responds": []
+   },
    "PARAM_ID_SETPOINT": {
     "empty": false,
     "lengths": [],
@@ -405,6 +410,11 @@
     "responds": []
    },
    "PARAM_OVERCURRENT_MA": {
+    "empty": false,
+    "lengths": [],
+    "responds": []
+   },
+   "PARAM_OVERSPEED": {
     "empty": false,
     "lengths": [],
     "responds": []
@@ -1304,6 +1314,21 @@
     "name": "PARAM_SPEED_CAP"
    },
    {
+    "comment": "an encoder table measured outside the drive (firmware 112), for a motor that cannot turn freely where it is. The host writes the 128 entries to buffer 5 (1/16 count of the shaft, entry i = how far the encoder reads ahead at raw count 128 i; reads them back), then writes 1: the drive checks them and uses them from the next control loop on, in any mode, without a step in its position loop. In RAM until #Save; 53 switches the table off and on. Writing 0 forgets what was written to buffer 5. Read: ENCAL_TAKE_*",
+    "id": 102,
+    "name": "PARAM_ENCAL_TAKE"
+   },
+   {
+    "comment": "the speed error's threshold (firmware 112), ticks/s: 0 = none, else OVERSPEED_MIN to OVERSPEED_MAX; saved by #Save. While the drive drives the motor (any mode, the watchdog's hold and descend too; not idle) and the speed stays above it for OVERSPEED_CONFIRM_LOOPS, the drive goes into the velocity error: it lets the motor go, brakes or coasts as parameter 18 says, and stays so until the error is cleared. For a motor driven faster than the drive can still brake it",
+    "id": 103,
+    "name": "PARAM_OVERSPEED"
+   },
+   {
+    "comment": "a d current that follows the load (firmware 112): mA of d current per A of |Iq setpoint|, 0 to ID_FOLLOW_MAX, on top of parameter 58; 0 = none; saved by #Save. In a host's position, velocity, torque and PD modes and the watchdog's hold and descend, not in the drive's own runs. Low-passed (ID_FOLLOW_SHIFT), and taken back as the voltage nears its limit (ID_FOLLOW_ROOM_PCT), because a d current costs voltage at speed",
+    "id": 104,
+    "name": "PARAM_ID_FOLLOW"
+   },
+   {
     "comment": "write 1: identify the anti-cogging on the drive, 2: and save, 0: abort; read: COGCAL_*",
     "id": 43,
     "name": "PARAM_COGCAL"
@@ -1399,7 +1424,7 @@
    }
   }
  },
- "commit": "3e2c9675ec01",
+ "commit": "996943829572",
  "defaults": [
   {
    "after_default": "111 in the EEPROM, not read back",
@@ -1426,7 +1451,7 @@
    "value": "1"
   },
   {
-   "after_default": "111",
+   "after_default": "112",
    "comment": "Software release",
    "name": "SOFTWARE_VERSION",
    "saved": "no: set by the firmware",
@@ -1717,6 +1742,22 @@
    "after_default": "0",
    "comment": "ticks/s, the speed limit of torque and PD modes (parameter 101); 0 none",
    "name": "speed_cap",
+   "saved": "yes",
+   "setting": true,
+   "value": "0"
+  },
+  {
+   "after_default": "0",
+   "comment": "ticks/s, the speed error's threshold (parameter 103); 0 none",
+   "name": "overspeed",
+   "saved": "yes",
+   "setting": true,
+   "value": "0"
+  },
+  {
+   "after_default": "0",
+   "comment": "mA of d current per A of |Iq setpoint| (parameter 104); 0 none",
+   "name": "id_follow",
    "saved": "yes",
    "setting": true,
    "value": "0"
@@ -2978,7 +3019,12 @@
    "value": "0"
   }
  ],
- "tag": "V111",
+ "prerelease": {
+  "commit": "996943829572",
+  "firmware_version_in_source": "112",
+  "ref": "9969438"
+ },
+ "tag": "V112",
  "uart": {
   "accepted": [],
   "handlers": [
@@ -3736,5 +3782,5 @@
    }
   ]
  },
- "version": "111"
+ "version": "112"
 }

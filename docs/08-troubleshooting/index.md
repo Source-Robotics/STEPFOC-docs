@@ -59,6 +59,8 @@ come back most:
 | the runs after the calibration stopped: `#Info` shows the encoder table or the anti-cogging not on | a command came in, the shaft was blocked or an error came up; the state is in parameters 52 and 43 ([When a run fails](../05-setup/anti-cogging.md#checking-them)). `#Save` keeps the calibration; `#Encal all` runs both again |
 | a calibration over CAN does not start: parameter 97 does not read 1 | the driver refuses without an answer. It must run firmware 111, be idle, have no error except "not calibrated", and not be in gripper mode ([Calibrating over CAN](../05-setup/calibration.md#calibrating-over-can)) |
 | the driver is silent for about half a second at the end of a calibration | it is saving; wait |
+| the runs after a calibration stop with a velocity error | parameter 103 (firmware 112) is below their speed: the offset check turns at up to 60,000 ticks/s. Raise it, or set it to 0 while you calibrate ([A speed error threshold](../06-operation/errors.md#a-speed-error-threshold)) |
+| parameter 102 reads 10 to 13 after a table was written | the drive refused the table and kept the one in force; the number says why ([An encoder table from a host](../05-setup/anti-cogging.md#an-encoder-table-from-a-host)) |
 | the anti-cogging does not switch on (parameter 37 stays 0) | no set is identified for that form; run `#Cogcal save`, or calibrate. After an encoder table measured on its own the set is switched off until it is identified again |
 | calibration succeeds but the LED stays on and `#Error` shows nothing | should not happen with firmware 106 and newer, which replaces a damaged configuration block with the defaults at power-up; if `#Info` shows `-1`: `#Default`, parameters, calibrate again |
 
@@ -74,7 +76,9 @@ come back most:
 | it stops with a current error | the current stayed above parameter 96 (off unless something sets it): raise it above the current limit, or find what loads the motor ([The overcurrent error](../06-operation/errors.md#the-overcurrent-error)) |
 | it passes the speed limit of torque and PD modes for a moment | normal: the limit brakes with `#Kpv` and `#Kiv` ([A speed limit in torque and PD modes](../05-setup/tuning.md#a-speed-limit-in-torque-and-pd-modes)) |
 | after a restart a limit, a gain or the calibration is wrong, though it was saved | a save on firmware 110 or older stored a wrong value (known issue KI-20): update to 111, set it again and save |
-| it stops with a velocity error | the speed passed 30,000,000 ticks/s, a fixed threshold that `#Vlimit` does not change: a runaway, so check the magnet and the calibration |
+| it stops with a velocity error | the speed passed 30,000,000 ticks/s, a fixed threshold that `#Vlimit` does not change: a runaway, so check the magnet and the calibration. From firmware 112 also the speed stayed above parameter 103: set it above every speed you use ([A speed error threshold](../06-operation/errors.md#a-speed-error-threshold)) |
+| it heats more under load since parameter 104 was set | the d current that follows the load: lower 104, or set it to 0 ([A d current that follows the load](../05-setup/tuning.md#a-d-current-that-follows-the-load)) |
+| writing back every setting it read fails at parameter 17, which reads -1 | a board saved by firmware from before the voltage limit, on 111 or older (known issue KI-22): update to 112, or write 0 |
 | it loses position with a load | that is a torque limit: a stepper under FOC does not lose steps, it falls behind; raise `#Ilim` within the motor's rating, or more motor |
 | it holds position with a sawtooth noise | the position loop gain; the magnet distance |
 
@@ -103,7 +107,7 @@ parameters, `#Cal`, `#Save`. A release note says when an update clears the calib
 
 After an update from 108 or older,
 [Upgrading from older firmware](../07-firmware/upgrading.md) says what to run: a calibration, then the velocity
-gains. From 109 or 110 to 111 nothing has to be run.
+gains. From 109, 110 or 111 to 112 nothing has to be run.
 
 A Vbus error right after power-up, cleared by `#Clear`, was the supply ramping up; from firmware 109 a low supply is
 not checked in the first 500 ms.

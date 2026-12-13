@@ -90,6 +90,9 @@ From firmware 111 it can also:
 - make the motion between two frames smoother
   ([Smoother motion between commands](../05-setup/tuning.md#smoother-motion-between-commands)).
 
+From firmware 112 it can also give the drive an encoder table it measured
+([An encoder table from a host](../05-setup/anti-cogging.md#an-encoder-table-from-a-host)).
+
 ## From a PC
 
 The [CANvas adapter](https://source-robotics.com/products/canvas-usb-to-can-adapter) shows up as a serial port and

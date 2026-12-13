@@ -24,7 +24,7 @@ In error mode the LED does not flash: it stays on, as in the photo on the right.
 | Vbus | `Vbus error` | the supply voltage is below 9 V or above 29 V (`#Vmax`, 29000 mV after `#Default`). From firmware 109 a low voltage is not checked for the first 500 ms after power-up, while the supply ramps up | check the supply and the cable; a decelerating motor can push the voltage up |
 | Encoder | `Encoder error` | the encoder reports no magnet: missing, too far away or too weak | magnet distance and type, see [The encoder magnet](../04-mounting/magnet.md) |
 | Driver | `Driver error (undervoltage, thermal shutdown, or overcurrent)` | reserved: this firmware never raises it, because it does not monitor the driver stage | — |
-| Velocity | `Velocity error` | the speed passed 30,000,000 ticks/s, a fixed threshold that `#Vlimit` does not change; in practice only a runaway reaches it | check the magnet and the calibration |
+| Velocity | `Velocity error` | the speed passed 30,000,000 ticks/s, a fixed threshold that `#Vlimit` does not change; in practice only a runaway reaches it. From firmware 112 also the speed stayed above parameter 103, see [A speed error threshold](#a-speed-error-threshold) | check the magnet and the calibration; with 103, find what drove the motor that fast |
 | Temperature | `Temp error` | the thermistor reads more than `#Tlim` (75 °C by default) or less than −20 °C, with `#Term 1`. A thermistor that is not plugged in reads far below −20 °C | let the motor cool; lower the current limit |
 | E-stop | `Received ESTOP command` | Send_ESTOP was received, or from firmware 110 `#Estop` over UART | clear it when it is safe |
 | Watchdog | `Watchdog error` | no motion frame or answered request within the watchdog time (Send_Watchdog); what the motor does then is the watchdog's action, see [The watchdog](watchdog.md) | the host stopped sending; fix the host, then clear |
@@ -42,6 +42,25 @@ the driver stops with a current error. `#Clear` or Send_Clear_Error clears it.
 - Set it above the current limit, or normal motion trips it.
 - It is not saved: set it again after every start.
 - The driver does not check it in idle.
+
+!!! warning "After a trip the motor no longer holds"
+    Do not use it on a joint that would fall.
+
+## A speed error threshold
+
+From firmware 112 the driver can stop itself when the motor turns too fast. It is off until you set it.
+
+Parameter 103 is the threshold in ticks/s, 2000 to 2,000,000; 0 switches it off. When the speed stays above it for
+about 1 ms, the driver stops with a velocity error and brakes or coasts as parameter 18 says. `#Clear` or
+Send_Clear_Error clears it. Save keeps the threshold.
+
+- It watches while the driver drives the motor: in every mode but idle, and in the watchdog's hold and descend. An
+  idle motor turned from outside is no error.
+- Every mode includes gripper mode, open loop and the runs after a calibration. Set it above every speed you use,
+  those runs too: the offset check turns at up to 60,000 ticks/s.
+- It ends a runaway; it does not prevent one. A light motor can pass the threshold by tens of thousands of ticks/s
+  in that 1 ms.
+- The fixed threshold of 30,000,000 ticks/s stays.
 
 !!! warning "After a trip the motor no longer holds"
     Do not use it on a joint that would fall.

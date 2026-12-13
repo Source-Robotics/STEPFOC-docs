@@ -52,6 +52,16 @@ They are in **Tuning**, and show only on a driver with firmware 111. All but the
 | *PD, torque ticks/s* | 101 | [A speed limit in torque and PD modes](../05-setup/tuning.md#a-speed-limit-in-torque-and-pd-modes) |
 | *Offset 0.1°* | 61 | [The electrical offset](../05-setup/calibration.md#checking-the-offset-alone) |
 
+## The settings of firmware 112
+
+Motor GUI 0.9.0 is the version made for 112. On a driver with firmware 112 it shows and sets
+[the speed error threshold](errors.md#a-speed-error-threshold) (parameter 103) and
+[the d current that follows the load](../05-setup/tuning.md#a-d-current-that-follows-the-load) (parameter 104) with the
+other tuning settings. It also shows whose encoder table is in force: the drive's own or one from a host.
+
+It does not measure an encoder table: the Python library does
+([Measuring it with the Python library](../05-setup/anti-cogging.md#measuring-it-with-the-python-library)).
+
 ## Several motors
 
 Over the CANvas adapter the GUI sees every driver on the bus and addresses each by its node ID.

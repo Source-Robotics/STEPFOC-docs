@@ -188,6 +188,9 @@ Keep the shaft free for a minute or two more. The encoder table and the anti-cog
 forward and one back. The offset check turns it faster, about five turns each way. `#Info` shows `running: …` under
 `In force:` while they go.
 
+A speed error threshold (parameter 103, from firmware 112) watches these runs too. Set it above 60,000 ticks/s, the
+fastest the offset check turns, or to 0 while you calibrate.
+
 A command from a host (a motion command, `#Idle`) stops them. Then nothing is saved, and the calibration is kept only
 if you `#Save` it. `#Cal` always runs them; `#Calonly` never does.
 [Encoder table and anti-cogging](anti-cogging.md) explains the two slow runs and how to check them.
@@ -346,6 +349,9 @@ degrees (*Offset 0.1°* in Motor GUI's **Tuning**):
 - The driver takes at most 30 degrees (300) from the saved offset and from the one in use.
 - 61 reads back as 0 to 3600: -50 comes back as 3550.
 - Send_Save_config keeps it.
+
+From firmware 112 a host can also give such a motor an encoder table it measured
+([An encoder table from a host](anti-cogging.md#an-encoder-table-from-a-host)).
 
 ## When to calibrate again
 

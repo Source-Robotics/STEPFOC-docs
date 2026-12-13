@@ -10,7 +10,8 @@ cancels the motor's own torque ripple.
 
 After a calibration both run by themselves
 ([What follows the calibration](calibration.md#what-follows-the-calibration)). This page explains what they are,
-how to run them again, and how to check them.
+how to run them again, and how to check them. From firmware 112 a host can also give the drive an encoder table it
+measured itself ([An encoder table from a host](#an-encoder-table-from-a-host)).
 
 !!! danger "The motor turns"
     Each run turns the motor one revolution forward and one back, slowly. Keep the shaft free: nothing on it and
@@ -45,6 +46,10 @@ offset is moved by the table's mean error, so the commutation stays right.
 
 A table over 4° peak to peak, or one that would move the offset by more than 60 electrical degrees, is rejected
 as implausible: the magnet is loose or far off its place.
+
+The drive's own table leaves part of the error. On a 40 mm stepper on the bench the encoder's error was 3.6°
+electrical rms without a table and 0.9° with the drive's own. A table that the Python library 1.24 measured from the
+motor's back-EMF left 0.1 to 0.2° ([An encoder table from a host](#an-encoder-table-from-a-host)).
 
 ## Anti-cogging
 
@@ -217,6 +222,98 @@ When a run fails:
 | 52 = 7 | the table is implausible | check the magnet: glued, centred, at the right distance ([The encoder magnet](../04-mounting/magnet.md)), then calibrate |
 | 52 = 8 | in a `#Cal`, the encoder table is in use but the [offset check](calibration.md#the-offset-check) after it failed | parameter 98 says why; free the shaft, check the magnet, then calibrate |
 | 43 = 8 | the encoder table or the offset check before it failed | parameter 52 says why |
+
+## An encoder table from a host
+
+From firmware 112 a host can give the drive an encoder table that it measured itself: for a motor that cannot turn
+freely where it is built in, or for a finer table than the drive's own. The Python library 1.24 measures one
+([Measuring it with the Python library](#measuring-it-with-the-python-library)).
+
+The table has 128 entries, one every 1/128 of a shaft turn, as the drive's own (buffer kind 4). Entry i is how far
+the encoder reads ahead of the shaft at the raw count 128 × i, in 1/16 encoder count, a signed 16-bit number.
+
+1. Write 0 to parameter 102. This forgets entries written before and not taken.
+2. Write the 128 entries with Send_Buffer_Write (ID 43), kind 5, three per frame: 43 frames, at index 0, 3, 6 and on
+   to 126. The third word of the last frame lies past the end and is ignored.
+3. Read them back with Send_Buffer_Read (ID 41), kind 5, first 0, count 128, and compare.
+4. Write 1 to parameter 102.
+5. Read parameter 102.
+
+!!! success "Check"
+    Parameter 102 reads 1: the table is in use, in RAM. Send_Save_config (or `#Save`) keeps it.
+
+The drive checks the table first. It refuses it, and the table in force stays as it was, when:
+
+| 102 reads | Why |
+|---|---|
+| 10 | not all 128 entries were written |
+| 11 | an entry is beyond 30° electrical, or the table spans more than 4° of the shaft from its lowest to its highest entry |
+| 12 | its mean is beyond 2° electrical: a mean belongs in the electrical offset (parameter 61), not in the table |
+| 13 | a calibration or one of the drive's runs (encoder table, offset check, anti-cogging) is going |
+
+After a refusal the entries stay in buffer 5, so the host can read back what it sent. On a 50-pole-pair stepper
+30° electrical is 0.6° of the shaft.
+
+When the drive takes a table:
+
+- It uses the table from the next control loop, in any mode.
+- The position it reports moves by the difference of the two corrections at that angle, a few ticks. Its own
+  position loop sees no step. A host that commands positions should take a table while the motor stands.
+- An anti-cogging that was on goes off, because it was identified with the other table. Parameter 37 then reads 0
+  and 43 reads 10. Identify it again (`#Cogcal save`, 43 = 2) where the shaft can turn, or leave it off.
+- The table is in RAM until a save. A restart without one brings the saved table back.
+
+Parameter 53 (`#Encal off`, `#Encal on`) switches a host's table off and on, as the drive's own. From firmware 112
+switching makes no step in the position loop. The drive's own measurement (52, `#Encal`) replaces the host's table.
+
+Three things tell whose table is in RAM: parameter 102 reads 1, bit 28 of
+[parameter 79](../reference/can/parameters.md#what-is-in-force-parameter-79) is set, and `#Encal state` prints
+`from a host, in use`. After a restart they still tell, if the table was saved.
+
+### Measuring it with the Python library
+
+The library 1.24 turns the motor at a steady speed, once in each direction, and reads the voltage the motor
+generates over the turn. Where that voltage is out of step with the angle the drive commutates with, the encoder
+reads wrong.
+
+From that error it makes a table, gives it to the drive, measures again with it and corrects what is
+left.
+
+!!! danger "The motor turns"
+    `helpers.calibrate_encoder_table` turns the motor at one turn a second, in both directions, for about a minute
+    and a half. The shaft must be free to turn endlessly. Never run it on an assembled robot or gripper.
+
+The motor must be calibrated, without an error, and not in gripper mode.
+
+```python
+import Spectral_BLDC as Spectral
+from Spectral_BLDC import helpers
+
+comms = Spectral.CanCommunication(bustype='slcan', channel='COM41', bitrate=1000000)
+motor = Spectral.SpectralCAN(node_id=0, communication=comms)
+
+result = helpers.calibrate_encoder_table(motor, on_progress=print)
+print(result.message)       # the table is in force, in RAM: ... degrees electrical before, ... now
+```
+
+!!! success "Check"
+    `result.ok` is `True`, and the message gives the error before and after, in electrical degrees.
+
+The table is then in force, in RAM, and the anti-cogging is off. Identify the anti-cogging again if you use it
+(`motor.Send_Cogging_Calibrate()`, the motor turns once more), then `motor.Send_Save_config()`. The library's example
+`encoder_table.py --run --save` does all of it.
+
+On a 40 mm stepper on the bench the encoder's error was 3.6° electrical rms without a table, 0.9° with the drive's own
+and 0.1 to 0.2° with the library's.
+
+A machine whose motor cannot turn freely can still be measured, if its own program turns the motor at a steady speed
+through four or more whole turns in each direction. The library's steps then do the rest: `histogram_means`,
+`backemf_encoder_error`, `encoder_table_from_error` and `write_encoder_table`. Its README shows them.
+
+A load that is the same in both directions, such as gravity, is allowed for. The two speeds must be equal.
+
+The mean of the error does not go into the table: it is an error of the electrical offset. The offset check corrects
+it ([Checking the offset alone](calibration.md#checking-the-offset-alone)).
 
 ## Switching them off
 

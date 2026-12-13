@@ -193,6 +193,31 @@ It is at least 2000 ticks/s, or 0 for off, the default. Save keeps it.
     A motor can pass the limit for a moment, a bare one most of all. The limit works only as well as the velocity gains
     do.
 
+From firmware 112 a speed error threshold can stop the motor when it runs away: parameter 103
+([A speed error threshold](../06-operation/errors.md#a-speed-error-threshold)).
+
+## A d current that follows the load
+
+A d-axis current makes no torque. It pulls the rotor into line with the field, as a stepper's holding current does. A
+motor that works near its current limit, or is pushed from outside against it, then holds more steadily.
+
+A fixed d current (parameter 58, `#Id`) heats the motor all the time. From firmware 112 parameter 104 adds one that
+grows with the load: so many mA of d current per A of the q current the loops ask for.
+
+At 200, a motor that asks for 2 A carries 0.4 A in d as well, about 4 % more heat. At rest it costs nothing.
+
+- It works in position, velocity, torque and PD modes, and in the watchdog's hold and descend. The drive's own runs
+  do not use it.
+- It follows the load over about 5 ms (1/32 of the way in each control loop), so it does not follow the current
+  ripple.
+- A d current costs voltage at speed. The drive takes it back as the voltage the loops apply goes from 85 % of the
+  voltage limit to the limit.
+- It is 0 to 500, on top of parameter 58. 0 (off) is the default, and Save keeps it.
+
+Try it where a motor works near its current limit, and watch the motor's temperature. On the bench the d current
+stayed within 0.6 mA of the set share of the q current setpoint, in all four modes. While it is on, the control loop
+takes about 3.5 µs longer.
+
 ## The finer points of the velocity loop
 
 Two settings for special cases, both off by default and not kept by Save:
@@ -231,5 +256,8 @@ explains the loop.
   6000 mV for a phase resistance below 2 Ω. The limit also caps the top speed. 0, or a value above the supply
   voltage, uses the supply voltage.
 - The speed limit of torque and PD modes is [parameter 101](#a-speed-limit-in-torque-and-pd-modes), from firmware 111.
+- A speed error threshold of your own is parameter 103, from firmware 112
+  ([A speed error threshold](../06-operation/errors.md#a-speed-error-threshold)). It stops the motor with an error;
+  it does not limit the speed.
 - `#Rstint 1` resets the integrators on every new setpoint, which avoids windup when a program sends one setpoint
   after another with large steps.

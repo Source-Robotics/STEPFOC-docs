@@ -261,7 +261,7 @@ commands:
       - {bytes: "0", bit: 5, name: encoder_error, type: bit, meaning: the encoder reports no magnet (too weak a field), _shared: true}
       - {bytes: "0", bit: 4, name: vbus_error, type: bit, meaning: supply voltage outside the limits, _shared: true}
       - {bytes: "0", bit: 3, name: driver_error, type: bit, meaning: "reserved; never set by this firmware (STEPFOC does not read a fault output of its driver stage)", _shared: true}
-      - {bytes: "0", bit: 2, name: velocity_error, type: bit, meaning: "speed above 30,000,000 ticks/s, a fixed threshold (not #Vlimit)", _shared: true}
+      - {bytes: "0", bit: 2, name: velocity_error, type: bit, meaning: "speed above 30,000,000 ticks/s, a fixed threshold (not #Vlimit); from firmware 112 also above parameter 103 for 1 ms (off by default)", _shared: true}
       - {bytes: "0", bit: 1, name: current_error, type: bit, meaning: "from firmware 111: the motor current stayed above parameter 96 (off by default); never set before", _shared: true}
       - {bytes: "0", bit: 0, name: estop_error, type: bit, meaning: "Send_ESTOP was received (from firmware 110 also #Estop over UART)", _shared: true}
       - {bytes: "1", bit: 7, name: calibrated, type: bit, meaning: the motor is calibrated}
@@ -375,7 +375,8 @@ commands:
       with its on/off flag, parameter 56 and the current-sense zero trims, each block with its own checksum; of
       the two large blocks only the 16-byte pages that changed are written. From firmware 110 it also writes the
       idle behaviour of Send_Settings (parameter 18). From firmware 111 it also writes parameters 95 and 101, and reads
-      everything back to make sure that it is stored. Not kept: the current loop bandwidth, and every parameter the
+      everything back to make sure that it is stored. From firmware 112 it also writes parameters 103 and 104, and an
+      encoder table a host gave the drive (parameter 102) is saved like the drive's own. Not kept: the current loop bandwidth, and every parameter the
       parameter table marks as not kept. It also writes the serial number held in RAM, which is 1 after a power-up
       unless `#SERNUM` set it, over the stored one. A drive stopped by the product lock writes nothing.
   IN_RESET:
@@ -495,14 +496,14 @@ commands:
     python: Send_Buffer_Read()
     description: >
       Asks for entries of one of the drive's buffers: the capture, the histogram, the anti-cogging harmonics or
-      table, or the encoder table. The driver answers with one Respond_Buffer_Data frame per entry (for the two
+      table, the encoder table, or from firmware 112 the encoder table a host is writing. The driver answers with one Respond_Buffer_Data frame per entry (for the two
       tables, one per three values), sent from its main loop whenever a transmit mailbox is free, so a long
       read-out never holds up the control loop or other answers. A new request replaces one still in progress;
       count 0 cancels it. Entries past the end are not sent. Resets the watchdog.
     forms:
       - length: 5
         fields:
-          - {bytes: "0", name: Kind, type: unsigned 8-bit, meaning: "0 capture (up to 1024 samples: parameter 32 says how many), 1 histogram (256 bins), 2 anti-cogging harmonics (8 slots), 3 anti-cogging table (256 values), 4 encoder table (128 values)"}
+          - {bytes: "0", name: Kind, type: unsigned 8-bit, meaning: "0 capture (up to 1024 samples: parameter 32 says how many), 1 histogram (256 bins), 2 anti-cogging harmonics (8 slots), 3 anti-cogging table (256 values), 4 encoder table (128 values), 5 the encoder table a host is writing (128 values, firmware 112)"}
           - {bytes: "1-2", name: First, type: unsigned 16-bit, meaning: the first index}
           - {bytes: "3-4", name: Count, type: unsigned 16-bit, meaning: "how many entries; 0 cancels a read-out"}
   OUT_BUFFER_DATA:
@@ -525,22 +526,26 @@ commands:
       | 2 anti-cogging harmonics | the slot, 0-7 | the harmonic of the electrical angle (1-32, 0 = unused), a and b in mA: the slot adds a·cos(h·θ) + b·sin(h·θ) |
       | 3 anti-cogging table | the first of three values, 0-255 | three values in mA, 64 angle counts apart (256 per electrical turn) |
       | 4 encoder table | the first of three values, 0-127 | three corrections in 1/16 encoder count, 128 per motor turn |
+      | 5 encoder table from a host (firmware 112) | the first of three values, 0-127 | three entries as kind 4: what a host wrote with Send_Buffer_Write, before parameter 102 takes it |
   IN_BUFFER_WRITE:
     name: Send_Buffer_Write
     group: parameters
-    python: Send_Cogging_Harmonic(), Send_Cogging_Table()
+    python: Send_Cogging_Harmonic(), Send_Cogging_Table(), Send_Encoder_Table()
     description: >
       Writes the anti-cogging set: kind 2 one harmonic slot per frame, kind 3 three table values per frame, in the
-      Respond_Buffer_Data layout. Other kinds are ignored (the encoder table cannot be written), and so is a
-      harmonic above 32. The set lives in RAM until Send_Save_config; switch it on with parameter 37. The driver
-      does not answer.
+      Respond_Buffer_Data layout. From firmware 112 kind 5 writes three entries of an encoder table a host measured;
+      they change nothing until parameter 102 takes the table
+      ([An encoder table from a host](../../05-setup/anti-cogging.md#an-encoder-table-from-a-host)). Other kinds are
+      ignored (the encoder table in force, kind 4, cannot be written), and so is a harmonic above 32 and an entry past
+      the end. The set lives in RAM until Send_Save_config; switch it on with parameter 37. The driver does not
+      answer. The library's Send_Encoder_Table (1.24) writes kind 5.
     forms:
       - length: 8
         fields:
-          - {bytes: "0-1", name: Header, type: unsigned 16-bit, meaning: "kind × 8192 + index; kind 2 or 3"}
-          - {bytes: "2-3", name: Word A, type: signed 16-bit, meaning: "kind 2: the harmonic (1-32, 0 = unused); kind 3: value at index"}
-          - {bytes: "4-5", name: Word B, type: signed 16-bit, meaning: "kind 2: a in mA; kind 3: value at index + 1"}
-          - {bytes: "6-7", name: Word C, type: signed 16-bit, meaning: "kind 2: b in mA; kind 3: value at index + 2"}
+          - {bytes: "0-1", name: Header, type: unsigned 16-bit, meaning: "kind × 8192 + index; kind 2 or 3, from firmware 112 also 5"}
+          - {bytes: "2-3", name: Word A, type: signed 16-bit, meaning: "kind 2: the harmonic (1-32, 0 = unused); kinds 3 and 5: value at index"}
+          - {bytes: "4-5", name: Word B, type: signed 16-bit, meaning: "kind 2: a in mA; kinds 3 and 5: value at index + 1"}
+          - {bytes: "6-7", name: Word C, type: signed 16-bit, meaning: "kind 2: b in mA; kinds 3 and 5: value at index + 2"}
 
   # ------------------------------------------------------------ sound
   IN_SOUND:

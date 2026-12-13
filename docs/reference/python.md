@@ -24,6 +24,24 @@ The same release adds `Spectral_BLDC.helpers`, blocking functions that send a re
 control loop. The library's `examples` folder shows them at work: `parameters_and_status.py`, `capture.py`,
 `calibration_features.py`, `watchdog.py` and `sound.py`.
 
+Library 1.24 goes with firmware 112:
+
+- names for the new parameters: `PARAM_ENCODER_TABLE_TAKE` (102, `PARAM_ENCAL_TAKE` in the firmware) with
+  `ENCODER_TABLE_TAKE_STATES`, `PARAM_OVERSPEED` (103) and `PARAM_ID_FOLLOW` (104), the buffer kind
+  `BUFFER_ENCODER_STAGED` (5), and the bits 28 to 30 of parameter 79; older libraries set the parameters by their
+  numbers;
+- `Send_Encoder_Table(values, first=0)`, which writes entries of an encoder table to buffer 5, three per frame. A
+  read of kind 5 lands in `encoder_staged`;
+- `helpers.write_encoder_table(motor, table)`: writes a table of 128 entries, reads it back and has the drive take
+  it. It returns an `EncoderTableResult`: `ok`, `state` (parameter 102) and `message`;
+- `helpers.calibrate_encoder_table(motor)`, which measures the encoder's error from the motor's back-EMF and gives
+  the drive a table for it. **The motor turns** for about a minute and a half
+  ([An encoder table from a host](../05-setup/anti-cogging.md#an-encoder-table-from-a-host)). It returns an
+  `EncoderCalibration`: `ok`, `message`, `before`, `passes` and `table`;
+- the steps it is made of, for a machine that turns the motor itself: `measure_encoder_error` (the motor turns too),
+  `histogram_means`, `backemf_encoder_error` and `encoder_table_from_error`;
+- the example `encoder_table.py`, which only reads without `--run`.
+
 Library 1.23 goes with firmware 111:
 
 - names for the new parameters: `PARAM_SETPOINT_FORWARD_MS` (94), `PARAM_COGGING_PD_TORQUE` (95),
@@ -66,7 +84,7 @@ Library 1.21 is stricter than 1.20 about what it sends and reads:
 | Send_Respond_Identity (1.21 and newer) | `product_id`, `product_name`, `tool_id`, `firmware_version`, `identity_hardware_version`, `pole_pairs`, `identity_calibrated`, `identity_flags` |
 | Send_Respond_Telemetry (1.21 and newer) | `temperature`, `voltage`, the error flags as above, `current` |
 | Respond_Parameter (1.21 and newer) | `parameters[number]` (floats for 8-16 and 20), `unknown_parameter`; `tool_id` and `watchdog_fallback` when those parameters come in |
-| Respond_Buffer_Data (1.21 and newer) | `capture[index]`, `histogram[bin]`, `cogging_harmonics[slot]`, `cogging_table[index]`, `encoder_table[index]` |
+| Respond_Buffer_Data (1.21 and newer) | `capture[index]`, `histogram[bin]`, `cogging_harmonics[slot]`, `cogging_table[index]`, `encoder_table[index]`; from 1.24 `encoder_staged[index]` (kind 5) |
 | Send_Respond_Kt | `Kt` |
 | Send_Respond_Ping | `ping` (1) |
 | Respond_Heartbeat | `heartbeat` (1) |

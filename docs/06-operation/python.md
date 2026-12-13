@@ -105,6 +105,7 @@ without claiming that a move finished. Configure and calibrate the driver first 
 | `Send_gripper_data_pack(...)` | Send_gripper_data_pack | `gripper_position`, `gripper_current`, the gripper state bits |
 | `Send_Limits(...)`, `Send_Velocity_Gains(...)`, ... | the setting messages | nothing; `Send_Save_config()` keeps them |
 | `helpers.calibrate_motor(motor)` (library 1.23, firmware 111) | parameter 97 | the result; **the motor spins**, see [Calibrating over CAN](../05-setup/calibration.md#calibrating-over-can) |
+| `helpers.calibrate_encoder_table(motor)` (library 1.24, firmware 112) | buffer kind 5, parameter 102 | the result; **the motor turns**, see [An encoder table from a host](../05-setup/anti-cogging.md#an-encoder-table-from-a-host) |
 
 The complete map of calls to messages is in the [Python library](../reference/python.md) reference, and each
 message's bytes in the [CAN reference](../reference/can/index.md).

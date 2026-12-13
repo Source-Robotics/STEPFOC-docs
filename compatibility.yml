@@ -14,6 +14,14 @@ columns:
   - {key: docs, title: Docs}
 
 rows:
+  - firmware: "112"
+    date: not released yet
+    bootloader: required
+    spectral: "112"
+    python: "1.24 or newer (names for parameters 102 to 104, Send_Encoder_Table and the encoder-table helpers; 1.23 sets them by their numbers, but has no call that writes a table)"
+    motor_gui: "0.9.0 or newer (parameters 103 and 104, and whose encoder table is in force; 0.8.0 works without them)"
+    pcb: v1
+    docs: "112"
   - firmware: "111"
     date: 2026-12-08
     bootloader: required

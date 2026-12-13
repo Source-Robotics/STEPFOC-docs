@@ -87,7 +87,7 @@
 
 **Encoder table**
 :   A correction of the encoder's small angle error around the turn, measured on the driver (`#Encal`, parameter
-    52) and saved with the configuration.
+    52) and saved with the configuration. From firmware 112 a host can also give the driver one (parameter 102).
 
 **Encoder ticks**
 :   The unit of position: the 14-bit magnetic encoder gives 16384 ticks per revolution of the motor shaft, counted
@@ -131,7 +131,8 @@
 
 **Iq, Id**
 :   The two components of the motor current in the d-q frame: Iq produces torque, Id is normally held at 0. The
-    current mode's setpoint and limit are Iq values.
+    current mode's setpoint and limit are Iq values. Parameter 58 sets a fixed Id, and from firmware 112 parameter
+    104 one that follows the load.
 
 **Kt, KV**
 :   The motor's torque constant (torque per ampere) and velocity constant (speed per volt), found by calibration.
