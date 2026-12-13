@@ -1334,7 +1334,7 @@
     "name": "PARAM_ID_FOLLOW"
    },
    {
-    "comment": "the speed loop's anti-windup (firmware 112): 1 = its integral does not sum while the output is already at the current limit and the error would drive it further, so a motor held off its position does not store a push it gives back when let go; 0 = as before (the default). Wherever the speed loop runs; saved by #Save",
+    "comment": "the speed loop's anti-windup (firmware 112): 1 = its integral does not sum while the output is already at the current limit and the error would drive it further, so a motor held off its position at the limit goes less far past it when let go (what the integral gathered before the limit stays); 0 = as before (the default). Wherever the speed loop runs; saved by #Save",
     "id": 105,
     "name": "PARAM_VEL_ANTI_WINDUP"
    },
@@ -1434,7 +1434,7 @@
    }
   }
  },
- "commit": "0197e053b39c",
+ "commit": "c7e2a5128be8",
  "defaults": [
   {
    "after_default": "111 in the EEPROM, not read back",
@@ -3037,11 +3037,6 @@
    "value": "0"
   }
  ],
- "prerelease": {
-  "commit": "0197e053b39c",
-  "firmware_version_in_source": "112",
-  "ref": "0197e05"
- },
  "tag": "V112",
  "uart": {
   "accepted": [],
