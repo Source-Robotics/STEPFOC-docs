@@ -505,7 +505,7 @@ params:
     description: >
       The speed loop's anti-windup: while the loop's output is already at the current limit and the error would drive
       it further, its integral does not sum. It keeps its value and sums again once the output leaves the limit or
-      the error turns round, so a motor held off its position does not return past it when let go. Wherever the
+      the error turns round, so a motor held at the limit goes less far past its position when let go. Wherever the
       speed loop runs: position and velocity modes, and what is built on them
       ([Anti-windup of the speed loop](../../05-setup/tuning.md#anti-windup-of-the-speed-loop)). Added in firmware
       112.

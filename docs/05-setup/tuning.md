@@ -220,13 +220,17 @@ takes about 3.5 µs longer.
 
 ## Anti-windup of the speed loop
 
-A motor held off its position at the current limit, by a hand or a collision, fills the speed loop's integral up to
-the limit as well. When it is let go, the integral gives that push back, and the motor returns past its position.
+A motor held off its position by a hand or a collision fills the speed loop's integral while it is held, up to the
+current limit. When it is let go, the integral gives that current back, and the motor goes past its position until
+the integral has run down.
 
-From firmware 112 parameter 105 = 1 stops that. While the loop's output is already at the current limit and the error
-would drive it further, the integral does not grow. It keeps its value, and sums again as soon as the output leaves
-the limit or the error turns round.
+From firmware 112 parameter 105 = 1 makes this smaller. While the loop's output is already at the current limit and
+the error would drive it further, the integral does not grow. It keeps its value, and sums again as soon as the
+output leaves the limit or the error turns round.
 
+- What the integral gathered before the output reached the limit stays, and still comes back when the motor is let
+  go: that is the integral's normal work against a load. A lower Kiv leaves less of it, but corrects a steady load
+  more slowly.
 - It works wherever the speed loop runs: position and velocity modes, and what is built on them (the watchdog's hold,
   gripper mode and the gripper calibration, the anti-cogging and offset-check runs).
 - Motion that never reaches the current limit is unchanged.
