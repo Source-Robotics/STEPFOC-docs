@@ -54,10 +54,17 @@ They are in **Tuning**, and show only on a driver with firmware 111. All but the
 
 ## The settings of firmware 112
 
-Motor GUI 0.9.0 is the version made for 112. On a driver with firmware 112 it shows and sets
-[the speed error threshold](errors.md#a-speed-error-threshold) (parameter 103) and
-[the d current that follows the load](../05-setup/tuning.md#a-d-current-that-follows-the-load) (parameter 104) with the
-other tuning settings. It also shows whose encoder table is in force: the drive's own or one from a host.
+Motor GUI 0.9.0 is the version made for 112. On a driver with firmware 112 its **Tuning** has three more settings,
+each off until you set it and kept by **Save config**:
+
+| In Tuning | Parameter | What it is |
+|---|---|---|
+| *Speed error ticks/s* | 103, 0 or 2000 to 2,000,000 | [A speed error threshold](errors.md#a-speed-error-threshold), with a warning beside it |
+| *Load d current mA/A* | 104, 0 to 500 | [A d current that follows the load](../05-setup/tuning.md#a-d-current-that-follows-the-load) |
+| *Speed loop anti-windup* | 105, on or off | [Anti-windup of the speed loop](../05-setup/tuning.md#anti-windup-of-the-speed-loop) |
+
+The **Parameters** list has 102 to 105; 102 is read only there. The drive panel and **Tables** show whose encoder table
+is in force: the drive's own or one from a host. A velocity error names parameter 103 when it is set.
 
 It does not measure an encoder table: the Python library does
 ([Measuring it with the Python library](../05-setup/anti-cogging.md#measuring-it-with-the-python-library)).

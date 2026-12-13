@@ -100,6 +100,9 @@ this causes when the limit is released is *windup*. The velocity loop's integrat
 limit, and `#Rstint` resets the integrators on every new setpoint, which suits a host that sends one setpoint
 after another in large steps.
 
+From firmware 112 parameter 105 keeps the velocity loop's integrator from growing while
+the output is at the limit ([Anti-windup of the speed loop](../05-setup/tuning.md#anti-windup-of-the-speed-loop)).
+
 ## Impedance control
 
 Impedance control does not prescribe a motion or a force. It prescribes the *relation* between the two: how much

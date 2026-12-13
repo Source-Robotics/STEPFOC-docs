@@ -338,6 +338,25 @@ dfl = {x["name"]: x for x in sync.defaults("    volatile int overspeed = 0; // t
 check("C7 a setting read into a local and taken only within its range (parameter 103, firmware 112) is kept by Save; "
       "#Default gives 0", dfl["overspeed"]["saved"] == "yes" and dfl["overspeed"]["after_default"] == "0", str(dfl))
 
+EEPROM_FLAG_FIXTURE = """
+static void Load_settings2_from_eeprom()
+{
+  controller.vel_anti_windup = readFloat(VEL_ANTI_WINDUP_EEPROM) == 1.0f ? 1 : 0;
+}
+static void Set_Default_settings2_block()
+{
+  writeFloat(VEL_ANTI_WINDUP_EEPROM, 0);
+}
+static void Write_settings2_block()
+{
+  writeFloat(VEL_ANTI_WINDUP_EEPROM, (float)controller.vel_anti_windup);
+}
+"""
+dfl = {x["name"]: x for x in sync.defaults("    volatile int vel_anti_windup = 0; // (parameter 105)\n",
+                                          EEPROM_FLAG_FIXTURE, "", "", "", "")}
+check("C8 a flag read as a comparison without brackets (parameter 105, firmware 112) is kept by Save; #Default gives 0",
+      dfl["vel_anti_windup"]["saved"] == "yes" and dfl["vel_anti_windup"]["after_default"] == "0", str(dfl))
+
 # ---------------------------------------------------------------- E. the figures hook
 fig = load_module("figures_hook", ROOT / "hooks" / "figures.py")
 pair = "\n".join(["Text.", "", '![A board](a.webp#only-light){ width="9" }',

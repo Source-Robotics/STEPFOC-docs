@@ -27,9 +27,9 @@ control loop. The library's `examples` folder shows them at work: `parameters_an
 Library 1.24 goes with firmware 112:
 
 - names for the new parameters: `PARAM_ENCODER_TABLE_TAKE` (102, `PARAM_ENCAL_TAKE` in the firmware) with
-  `ENCODER_TABLE_TAKE_STATES`, `PARAM_OVERSPEED` (103) and `PARAM_ID_FOLLOW` (104), the buffer kind
-  `BUFFER_ENCODER_STAGED` (5), and the bits 28 to 30 of parameter 79; older libraries set the parameters by their
-  numbers;
+  `ENCODER_TABLE_TAKE_STATES`, `PARAM_OVERSPEED` (103), `PARAM_ID_FOLLOW` (104) and
+  `PARAM_VEL_ANTI_WINDUP` (105), the buffer kind `BUFFER_ENCODER_STAGED` (5), and the bits 28 to 31 of parameter 79;
+  older libraries set the parameters by their numbers;
 - `Send_Encoder_Table(values, first=0)`, which writes entries of an encoder table to buffer 5, three per frame. A
   read of kind 5 lands in `encoder_staged`;
 - `helpers.write_encoder_table(motor, table)`: writes a table of 128 entries, reads it back and has the drive take

@@ -24,8 +24,10 @@ What is new, and off:
   ([A speed error threshold](../06-operation/errors.md#a-speed-error-threshold)).
 - **A d current that follows the load** (parameter 104)
   ([A d current that follows the load](../05-setup/tuning.md#a-d-current-that-follows-the-load)).
+- **Anti-windup of the speed loop** (parameter 105)
+  ([Anti-windup of the speed loop](../05-setup/tuning.md#anti-windup-of-the-speed-loop)).
 
-Save keeps 103 and 104 in two slots of settings block 2 that were reserved; a driver saved by 111 has 0 there, so
+Save keeps 103 to 105 in three slots of settings block 2 that were reserved; a driver saved by 111 has 0 there, so
 they start off.
 
 What else changes:
@@ -36,8 +38,8 @@ What else changes:
   reading every setting and writing it back failed. 112 reads 0, which means the same. On such a board `#Cal` of 109
   to 111 also left 6000 mV saved (known issue KI-22); 112 keeps the limit as it was. If the board should run at the 6000 mV
   default, send `#Vlim 6000` and `#Save`.
-- **The Python library 1.24** has names for 102 to 104 and the encoder-table helpers. **Motor GUI 0.9.0** shows and
-  sets 103 and 104, and shows whose encoder table is in force. Older versions work, without these.
+- **The Python library 1.24** has names for 102 to 105 and the encoder-table helpers. **Motor GUI 0.9.0** shows and
+  sets 103 to 105, and shows whose encoder table is in force. Older versions work, without these.
 
 112 was tested on bare 20, 40 and 60 mm stepper motors. An MSG gripper was not run on it. Going back to 111 was not
 tested.

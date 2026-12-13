@@ -13,7 +13,7 @@
 # Every fact here was checked against the firmware source (constants.h, communication_CAN.cpp Param_get/Param_set,
 # scope.cpp, encal.cpp, cogcal.cpp, sound.cpp, EEPROM.cpp) at tag V109; parameter 18 and 90 to 93 (firmware 110) at
 # commit a84ead2 of the gripper-110 branch, before V110 was tagged; 61 and 94 to 101 (firmware 111) at tag V111; 102
-# to 104 and 17's load (firmware 112) at commit 9969438 of the firmware-112 branch, before V112 was tagged.
+# to 105 and 17's load (firmware 112) at commit 0197e05 of the firmware-112 branch, before V112 was tagged.
 
 groups:
   watchdog:
@@ -497,6 +497,18 @@ params:
       motor (every mode but idle, and the watchdog's hold and descend), the driver stops with a velocity error and
       brakes or coasts as parameter 18 says. The motor then no longer holds
       ([A speed error threshold](../../06-operation/errors.md#a-speed-error-threshold)). Added in firmware 112.
+  PARAM_VEL_ANTI_WINDUP:
+    group: speed
+    access: rw
+    value: "1 on, 0 off (anything else: refused). Default 0"
+    saved: yes, settings block 2
+    description: >
+      The speed loop's anti-windup: while the loop's output is already at the current limit and the error would drive
+      it further, its integral does not sum. It keeps its value and sums again once the output leaves the limit or
+      the error turns round, so a motor held off its position does not return past it when let go. Wherever the
+      speed loop runs: position and velocity modes, and what is built on them
+      ([Anti-windup of the speed loop](../../05-setup/tuning.md#anti-windup-of-the-speed-loop)). Added in firmware
+      112.
 
   # ------------------------------------------------------------ anti-cogging
   PARAM_COGGING_MODE:

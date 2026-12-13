@@ -554,6 +554,11 @@
     "lengths": [],
     "responds": []
    },
+   "PARAM_VEL_ANTI_WINDUP": {
+    "empty": false,
+    "lengths": [],
+    "responds": []
+   },
    "PARAM_VEL_INT_DEADBAND": {
     "empty": false,
     "lengths": [],
@@ -1329,6 +1334,11 @@
     "name": "PARAM_ID_FOLLOW"
    },
    {
+    "comment": "the speed loop's anti-windup (firmware 112): 1 = its integral does not sum while the output is already at the current limit and the error would drive it further, so a motor held off its position does not store a push it gives back when let go; 0 = as before (the default). Wherever the speed loop runs; saved by #Save",
+    "id": 105,
+    "name": "PARAM_VEL_ANTI_WINDUP"
+   },
+   {
     "comment": "write 1: identify the anti-cogging on the drive, 2: and save, 0: abort; read: COGCAL_*",
     "id": 43,
     "name": "PARAM_COGCAL"
@@ -1424,7 +1434,7 @@
    }
   }
  },
- "commit": "996943829572",
+ "commit": "0197e053b39c",
  "defaults": [
   {
    "after_default": "111 in the EEPROM, not read back",
@@ -1758,6 +1768,14 @@
    "after_default": "0",
    "comment": "mA of d current per A of |Iq setpoint| (parameter 104); 0 none",
    "name": "id_follow",
+   "saved": "yes",
+   "setting": true,
+   "value": "0"
+  },
+  {
+   "after_default": "0",
+   "comment": "1: the speed loop's integral stops at the current limit (parameter 105)",
+   "name": "vel_anti_windup",
    "saved": "yes",
    "setting": true,
    "value": "0"
@@ -3020,9 +3038,9 @@
   }
  ],
  "prerelease": {
-  "commit": "996943829572",
+  "commit": "0197e053b39c",
   "firmware_version_in_source": "112",
-  "ref": "9969438"
+  "ref": "0197e05"
  },
  "tag": "V112",
  "uart": {

@@ -116,7 +116,7 @@ idle. What the features cost while turning:
 | fast PWM off | 72 | +4 |
 
 With firmware 111's new features switched on as well, the loop took up to 145 µs of its 160, and with firmware 112's
-(parameters 103 and 104) up to 150 µs.
+(parameters 103 and 104) up to 150 µs. Parameter 105 adds about 3 µs: 144 to 147 µs with 94, 95, 96 and 104 on.
 
 Without the two fast paths the loop would take about 148 µs while turning, too close to 160 for comfort: leave
 them on. They read the ADC and the encoder and write the PWM by register instead of through the library calls,
@@ -170,8 +170,8 @@ watchdog's included, and the time after it. The capture calls (`Send_Parameter`,
 ## Memory
 
 The drive's microcontroller has 128 KB of flash, of which the bootloader takes 12 KB, and 20 KB of RAM. Firmware
-111 uses about 98 % of the 116 KB application flash and 66 % of the RAM for fixed data, which leaves about
-7 KB for the stack and the heap.
+112 uses 117,828 of the 118,784 bytes (116 KB) of application flash (99 %) and 13,856 bytes of the RAM (68 %) for fixed data,
+which leaves about 6.5 KB for the stack and the heap.
 
 Parameter 83 (`#Par 83`, or Send_Get_Parameter(83)) is the margin check: the
 bytes of that RAM the stack has never reached since start-up. The stack needs about 1.5 to 2 KB; read parameter 83

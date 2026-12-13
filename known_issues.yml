@@ -26,9 +26,9 @@
 # `#Close` during a calibration and parameters 90-93).
 # 2026-12-08: checked against firmware 111 (tag V111): KI-20 and KI-21 are new here and fixed in 111; the others are
 # still there.
-# 2026-12-13: checked against firmware 112 (commit 9969438 of the firmware-112 branch, before V112 was tagged): KI-10
+# 2026-12-13: checked against firmware 112 (commit 0197e05 of the firmware-112 branch, before V112 was tagged): KI-10
 # is fixed in 112 by parameter 103 (a threshold of your own; the fixed one stays), KI-22 is new here and fixed in 112;
-# the others are still there (112 adds only parameters 102 to 104 and the voltage limit's load).
+# the others are still there (112 adds only parameters 102 to 105 and the voltage limit's load).
 
 components:
   firmware: {name: STEPFOC firmware, version: "112"}

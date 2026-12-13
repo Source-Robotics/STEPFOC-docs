@@ -218,6 +218,24 @@ Try it where a motor works near its current limit, and watch the motor's tempera
 stayed within 0.6 mA of the set share of the q current setpoint, in all four modes. While it is on, the control loop
 takes about 3.5 µs longer.
 
+## Anti-windup of the speed loop
+
+A motor held off its position at the current limit, by a hand or a collision, fills the speed loop's integral up to
+the limit as well. When it is let go, the integral gives that push back, and the motor returns past its position.
+
+From firmware 112 parameter 105 = 1 stops that. While the loop's output is already at the current limit and the error
+would drive it further, the integral does not grow. It keeps its value, and sums again as soon as the output leaves
+the limit or the error turns round.
+
+- It works wherever the speed loop runs: position and velocity modes, and what is built on them (the watchdog's hold,
+  gripper mode and the gripper calibration, the anti-cogging and offset-check runs).
+- Motion that never reaches the current limit is unchanged.
+- It is 0 (off, the default) or 1. Save keeps it.
+
+On a bare 60 mm stepper a speed step at a 150 mA current limit overshot 4.2 to 4.4 % with 105 on, and 5.8 to
+7.1 % without it. At one turn a second the motion was the same, on and off. While it is on, the control loop takes
+about 3 µs longer.
+
 ## The finer points of the velocity loop
 
 Two settings for special cases, both off by default and not kept by Save:
