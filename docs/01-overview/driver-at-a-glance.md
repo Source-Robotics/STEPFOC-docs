@@ -21,7 +21,7 @@ current (torque) or impedance.
 | Two CAN connectors and two power connectors | daisy-chain several drivers on one bus and one supply |
 | CAN termination switch | the 120 Ω resistor the first and the last node need |
 | UART connector (3.3 V) | the serial terminal: every setting, calibration, tuning |
-| Thermistor connector | an NTC on the motor for temperature protection |
+| Thermistor pads | an NTC on the motor for temperature protection |
 | ADDITIONAL2 pin | an input or output you can use: HALL mode homes against a sensor wired here |
 | JTAG pads (1.27 mm) | the programming adapter, for installing the bootloader or for development |
 | Status LED | normal operation, calibration or error, see below |

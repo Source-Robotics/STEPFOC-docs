@@ -8,7 +8,7 @@
 | Power, two of them | DC+, DC− | JST XH, 2 pins | [Power cable](https://source-robotics.com/products/spectral-micro-power-cable); the second connector feeds the next driver |
 | CAN, two of them | CAN L, CAN H | JST ZH, 2 pins | [CAN cable](https://source-robotics.com/products/spectral-micro-can-cable); the second connector feeds the next driver |
 | UART | 3.3 V, TX, RX, GND | JST SH, 4 pins | [UART cable](https://source-robotics.com/products/uart-cable) |
-| Thermistor | NTC, NTC | JST SH, 2 pins | the 100 kΩ NTC from the shop or any 100 kΩ NTC |
+| Thermistor | TERM, 3V3 | solder pads | the 100 kΩ NTC from the shop or any 100 kΩ NTC, see [Thermistor](../04-mounting/thermistor.md) |
 | JTAG | 3.3 V, GND, SWCLK, SWDIO | pads, 1.27 mm pitch | [Programming adapter](https://source-robotics.com/products/jtag-programming-adapter-1-27-pitch), pressed onto the pads; the order is marked in [Installing the bootloader](../07-firmware/bootloader.md) |
 | ADDITIONAL2 | signal, GND | pads | your sensor; the HALL homing mode reads this pin |
 | STEP / DIR | STEP, DIR, GND, 24 V | header | hardware only: the firmware does not support a step/dir interface |
