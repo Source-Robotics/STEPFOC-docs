@@ -15,7 +15,7 @@ columns:
 
 rows:
   - firmware: "112"
-    date: not released yet
+    date: 2026-12-13
     bootloader: required
     spectral: "112"
     python: "1.24 or newer (names for parameters 102 to 105, Send_Encoder_Table and the encoder-table helpers; 1.23 sets them by their numbers, but has no call that writes a table)"
