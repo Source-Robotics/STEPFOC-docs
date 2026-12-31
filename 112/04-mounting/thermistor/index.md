@@ -9,9 +9,12 @@ default; use it on any motor that runs near its rated current for long.
     overheat and burn its windings without any warning. With the thermistor fitted and enabled, the driver stops
     first. The starter kit includes one.
 
-![The thermistor on its 2-pin connector.](https://docs.source-robotics.com/STEPFOC-docs/112/assets/STEPFOC_THERMISTOR-Photoroom.webp){ width="520" }
+![The thermistor on the TERM and 3V3 pads.](https://docs.source-robotics.com/STEPFOC-docs/112/assets/STEPFOC_THERMISTOR-Photoroom.webp){ width="520" }
 
 ## Fitting it
+
+Solder the thermistor's leads to the two thermistor pads, TERM and 3V3
+([Connectors and pinout](https://docs.source-robotics.com/STEPFOC-docs/112/03-technical-data/connectors/)).
 
 A stepper is sealed: the windings cannot be reached.
 

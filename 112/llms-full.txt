@@ -568,7 +568,7 @@ current (torque) or impedance.
 | Two CAN connectors and two power connectors | daisy-chain several drivers on one bus and one supply |
 | CAN termination switch | the 120 Ω resistor the first and the last node need |
 | UART connector (3.3 V) | the serial terminal: every setting, calibration, tuning |
-| Thermistor connector | an NTC on the motor for temperature protection |
+| Thermistor pads | an NTC on the motor for temperature protection |
 | ADDITIONAL2 pin | an input or output you can use: HALL mode homes against a sensor wired here |
 | JTAG pads (1.27 mm) | the programming adapter, for installing the bootloader or for development |
 | Status LED | normal operation, calibration or error, see below |
@@ -904,7 +904,7 @@ The defaults of every setting are listed in the [Defaults](https://docs.source-r
 | Power, two of them | DC+, DC− | JST XH, 2 pins | [Power cable](https://source-robotics.com/products/spectral-micro-power-cable); the second connector feeds the next driver |
 | CAN, two of them | CAN L, CAN H | JST ZH, 2 pins | [CAN cable](https://source-robotics.com/products/spectral-micro-can-cable); the second connector feeds the next driver |
 | UART | 3.3 V, TX, RX, GND | JST SH, 4 pins | [UART cable](https://source-robotics.com/products/uart-cable) |
-| Thermistor | NTC, NTC | JST SH, 2 pins | the 100 kΩ NTC from the shop or any 100 kΩ NTC |
+| Thermistor | TERM, 3V3 | solder pads | the 100 kΩ NTC from the shop or any 100 kΩ NTC, see [Thermistor](https://docs.source-robotics.com/STEPFOC-docs/112/04-mounting/thermistor/) |
 | JTAG | 3.3 V, GND, SWCLK, SWDIO | pads, 1.27 mm pitch | [Programming adapter](https://source-robotics.com/products/jtag-programming-adapter-1-27-pitch), pressed onto the pads; the order is marked in [Installing the bootloader](https://docs.source-robotics.com/STEPFOC-docs/112/07-firmware/bootloader/) |
 | ADDITIONAL2 | signal, GND | pads | your sensor; the HALL homing mode reads this pin |
 | STEP / DIR | STEP, DIR, GND, 24 V | header | hardware only: the firmware does not support a step/dir interface |
@@ -1225,9 +1225,12 @@ default; use it on any motor that runs near its rated current for long.
     overheat and burn its windings without any warning. With the thermistor fitted and enabled, the driver stops
     first. The starter kit includes one.
 
-![The thermistor on its 2-pin connector.](https://docs.source-robotics.com/STEPFOC-docs/112/assets/STEPFOC_THERMISTOR-Photoroom.webp){ width="520" }
+![The thermistor on the TERM and 3V3 pads.](https://docs.source-robotics.com/STEPFOC-docs/112/assets/STEPFOC_THERMISTOR-Photoroom.webp){ width="520" }
 
 ## Fitting it
+
+Solder the thermistor's leads to the two thermistor pads, TERM and 3V3
+([Connectors and pinout](https://docs.source-robotics.com/STEPFOC-docs/112/03-technical-data/connectors/)).
 
 A stepper is sealed: the windings cannot be reached.
 
@@ -3436,7 +3439,7 @@ In error mode the LED does not flash: it stays on, as in the photo on the right.
 | Encoder | `Encoder error` | the encoder reports no magnet: missing, too far away or too weak | magnet distance and type, see [The encoder magnet](https://docs.source-robotics.com/STEPFOC-docs/112/04-mounting/magnet/) |
 | Driver | `Driver error (undervoltage, thermal shutdown, or overcurrent)` | reserved: this firmware never raises it, because it does not monitor the driver stage | — |
 | Velocity | `Velocity error` | the speed passed 30,000,000 ticks/s, a fixed threshold that `#Vlimit` does not change; in practice only a runaway reaches it. From firmware 112 also the speed stayed above parameter 103, see [A speed error threshold](#a-speed-error-threshold) | check the magnet and the calibration; with 103, find what drove the motor that fast |
-| Temperature | `Temp error` | the thermistor reads more than `#Tlim` (75 °C by default) or less than −20 °C, with `#Term 1`. A thermistor that is not plugged in reads far below −20 °C | let the motor cool; lower the current limit |
+| Temperature | `Temp error` | the thermistor reads more than `#Tlim` (75 °C by default) or less than −20 °C, with `#Term 1`. A thermistor that is not connected reads far below −20 °C | let the motor cool; lower the current limit |
 | E-stop | `Received ESTOP command` | Send_ESTOP was received, or from firmware 110 `#Estop` over UART | clear it when it is safe |
 | Watchdog | `Watchdog error` | no motion frame or answered request within the watchdog time (Send_Watchdog); what the motor does then is the watchdog's action, see [The watchdog](https://docs.source-robotics.com/STEPFOC-docs/112/06-operation/watchdog/) | the host stopped sending; fix the host, then clear |
 | Wrong product | `Wrong firmware for this board (product lock)` | from firmware 109: this board was calibrated by the other product (a Spectral Micro firmware on a STEPFOC, or the other way round), so the firmware drives nothing ([The product lock](https://docs.source-robotics.com/STEPFOC-docs/112/06-operation/diagnostics/#the-product-lock)) | flash the right firmware; it does not clear otherwise |

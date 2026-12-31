@@ -2673,7 +2673,7 @@ current (torque) or impedance.</p>
 <td>the serial terminal: every setting, calibration, tuning</td>
 </tr>
 <tr>
-<td>Thermistor connector</td>
+<td>Thermistor pads</td>
 <td>an NTC on the motor for temperature protection</td>
 </tr>
 <tr>
@@ -3159,9 +3159,9 @@ tested with the driver.</p>
 </tr>
 <tr>
 <td>Thermistor</td>
-<td>NTC, NTC</td>
-<td>JST SH, 2 pins</td>
-<td>the 100 kΩ NTC from the shop or any 100 kΩ NTC</td>
+<td>TERM, 3V3</td>
+<td>solder pads</td>
+<td>the 100 kΩ NTC from the shop or any 100 kΩ NTC, see <a href="#04-mounting-thermistor">Thermistor</a></td>
 </tr>
 <tr>
 <td>JTAG</td>
@@ -3526,11 +3526,13 @@ overheat and burn its windings without any warning. With the thermistor fitted a
 first. The starter kit includes one.</p>
 </div>
 <figure>
-  <a class="glightbox" href="../assets/STEPFOC_THERMISTOR-Photoroom.webp" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="The thermistor on its 2-pin connector." src="../assets/STEPFOC_THERMISTOR-Photoroom.webp" width="520" /></a>
+  <a class="glightbox" href="../assets/STEPFOC_THERMISTOR-Photoroom.webp" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="The thermistor on the TERM and 3V3 pads." src="../assets/STEPFOC_THERMISTOR-Photoroom.webp" width="520" /></a>
 <br />
-<figcaption>Figure 4.7: The thermistor on its 2-pin connector.</figcaption>
+<figcaption>Figure 4.7: The thermistor on the TERM and 3V3 pads.</figcaption>
 </figure>
 <h2 id="04-mounting-thermistor-fitting-it">Fitting it<a class="headerlink" href="#04-mounting-thermistor-fitting-it" title="Permanent link">&para;</a></h2>
+<p>Solder the thermistor's leads to the two thermistor pads, TERM and 3V3
+(<a href="#03-technical-data-connectors">Connectors and pinout</a>).</p>
 <p>A stepper is sealed: the windings cannot be reached.</p>
 <p>Place the thermistor on the motor housing, as close to the
 windings as possible: either glued to the side of the housing, or in one of the four screw holes of the motor's
@@ -6054,7 +6056,7 @@ error bit in every <abbr title="Controller Area Network, the bus between the hos
 <tr>
 <td>Temperature</td>
 <td><code>Temp error</code></td>
-<td>the thermistor reads more than <code>#Tlim</code> (75 °C by default) or less than −20 °C, with <code>#Term 1</code>. A thermistor that is not plugged in reads far below −20 °C</td>
+<td>the thermistor reads more than <code>#Tlim</code> (75 °C by default) or less than −20 °C, with <code>#Term 1</code>. A thermistor that is not connected reads far below −20 °C</td>
 <td>let the motor cool; lower the current limit</td>
 </tr>
 <tr>
