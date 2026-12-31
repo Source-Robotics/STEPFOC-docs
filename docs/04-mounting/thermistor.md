@@ -19,7 +19,8 @@ Solder the thermistor's leads to the two thermistor pads, TERM and 3V3
 A stepper is sealed: the windings cannot be reached.
 
 Place the thermistor on the motor housing, as close to the
-windings as possible: either glued to the side of the housing, or in one of the four screw holes of the motor's
+windings as possible: glued to the back of the motor, under the driver, as on the MSG gripper and the PAR6 arm;
+glued to the side of the housing; or in one of the four screw holes of the motor's
 bottom with the screw removed, which puts it deep in the stack. Thermal cement holds it and conducts the heat.
 
 <figure markdown="span">
